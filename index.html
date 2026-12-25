@@ -1,0 +1,2161 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>استوديو النطق المصري — لريلز ميوز</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%230f766e'%3E%3Crect width='24' height='24' rx='6'/%3E%3Cpath d='M12 5a2 2 0 0 0-2 2v5a2 2 0 0 0 4 0V7a2 2 0 0 0-2-2Zm5 7a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z' fill='white'/%3E%3C/svg%3E" />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      line-height: 1.65;
+    }
+    textarea, input, select, button { font-family: inherit; }
+    .touch-btn { min-height: 44px; touch-action: manipulation; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .word-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--foreground);
+      font-size: 15px;
+      line-height: 1.5;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+    }
+    .word-chip:active { transform: scale(0.96); }
+    .word-chip.ambiguous {
+      border-color: var(--warning);
+      background: color-mix(in srgb, var(--warning) 14%, var(--card));
+    }
+    .word-chip.custom {
+      border-color: var(--primary);
+      background: color-mix(in srgb, var(--primary) 12%, var(--card));
+    }
+    .word-chip.qaf {
+      border-style: dashed;
+      border-color: var(--accent);
+    }
+    .tab-btn {
+      min-height: 46px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+    .tab-btn[aria-selected="true"] {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .toggle-pill {
+      min-height: 40px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--foreground);
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .toggle-pill.active {
+      border-color: var(--primary);
+      background: color-mix(in srgb, var(--primary) 16%, var(--card));
+      font-weight: 600;
+    }
+    .toggle-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 9999px;
+      background: var(--muted-foreground);
+      opacity: 0.45;
+      flex-shrink: 0;
+    }
+    .toggle-pill.active .toggle-dot {
+      background: var(--primary);
+      opacity: 1;
+    }
+    .range-slider { accent-color: var(--primary); width: 100%; height: 28px; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.52);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 60;
+      padding: 12px;
+    }
+    .modal-backdrop.hidden,
+    .hidden {
+      display: none !important;
+    }
+    @media (min-width: 768px) {
+      .modal-backdrop { align-items: center; }
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 80;
+      max-width: 90vw;
+      text-align: center;
+      line-height: 1.5;
+      padding: 10px 18px;
+      border-radius: 14px;
+      background: var(--foreground);
+      color: var(--background);
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(-4px); }
+    .aspect-reel {
+      aspect-ratio: 9 / 16;
+      max-height: 460px;
+      width: auto;
+      margin-inline: auto;
+    }
+    .engine-card {
+      border: 1px solid var(--border);
+      background: var(--card);
+      transition: all 0.15s ease;
+    }
+    .engine-card.active {
+      border-color: var(--primary);
+      background: color-mix(in srgb, var(--primary) 10%, var(--card));
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased">
+  <div class="max-w-5xl mx-auto px-3 sm:px-5 py-4 space-y-4">
+
+    <!-- Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="space-y-1 min-w-0">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+              <line x1="12" x2="12" y1="19" y2="22"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight truncate">استوديو النطق المصري</h1>
+            <p class="text-xs text-[var(--muted-foreground)]">مضبوط لريلز Muse Video 2 · تشكيل عامي + صوت مصري + دمج فيديو</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="engineBadge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)]">
+          محرك الصوت: محلي (بدون مفتاح)
+        </span>
+        <span id="ambigBadge" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border border-[var(--warning)] text-[var(--warning)]">
+          0 كلمات محتاجة مراجعة
+        </span>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 pb-1" role="tablist" aria-label="أقسام الاستوديو">
+      <button type="button" role="tab" aria-selected="true" data-tab="script" class="tab-btn px-3 sm:px-4 rounded-xl border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 sm:gap-2">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        ١. السكريبت والتشكيل
+      </button>
+      <button type="button" role="tab" aria-selected="false" data-tab="voice" class="tab-btn px-3 sm:px-4 rounded-xl border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 sm:gap-2">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+        ٢. توليد الصوت
+      </button>
+      <button type="button" role="tab" aria-selected="false" data-tab="muxer" class="tab-btn px-3 sm:px-4 rounded-xl border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 sm:gap-2">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="14" x="3" y="5" rx="2"/><path d="m10 9 5 3-5 3Z"/></svg>
+        ٣. دمج مع فيديو ميوز
+      </button>
+      <button type="button" role="tab" aria-selected="false" data-tab="settings" class="tab-btn px-3 sm:px-4 rounded-xl border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 sm:gap-2">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+        ٤. قاموسي والمفاتيح
+      </button>
+    </nav>
+
+    <!-- TAB 1: Script & Tashkeel Lab -->
+    <section id="panel-script" class="space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <label for="rawScript" class="text-sm font-bold">اكتب أو الصق السكريبت المصري هنا</label>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-xs text-[var(--muted-foreground)]">أمثلة جاهزة:</span>
+            <button type="button" data-sample="tech" class="px-2.5 py-1.5 rounded-lg text-xs border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-90">ريل تقني</button>
+            <button type="button" data-sample="promo" class="px-2.5 py-1.5 rounded-lg text-xs border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-90">ريل إعلان</button>
+            <button type="button" data-sample="story" class="px-2.5 py-1.5 rounded-lg text-xs border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-90">كلمات صعبة</button>
+            <button type="button" id="clearScriptBtn" class="px-2.5 py-1.5 rounded-lg text-xs border border-[var(--border)] text-[var(--error)]">مسح</button>
+          </div>
+        </div>
+
+        <textarea id="rawScript" rows="7" placeholder="مثال: بص يا سيدي، النهارده هقولك إزاي تعمل ريل في 30 ثانية..." class="w-full rounded-xl border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] p-3.5 text-base leading-8 focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"></textarea>
+
+        <!-- Smart Egyptian Controls -->
+        <div class="flex flex-wrap gap-2 pt-1">
+          <button type="button" id="optTashkeel" class="toggle-pill active"><span class="toggle-dot"></span>تشكيل مصري تلقائي</button>
+          <button type="button" id="optNumsEng" class="toggle-pill active"><span class="toggle-dot"></span>تعريب الأرقام والإنجليزي</button>
+          <button type="button" id="optQaf" class="toggle-pill"><span class="toggle-dot"></span>تحويل القاف لهمزة (آ/ئ) لـ ميوز</button>
+          <button type="button" id="optGaf" class="toggle-pill"><span class="toggle-dot"></span>استبدال الجيم بـ گ (تجريبي لـ ميوز)</button>
+        </div>
+
+        <p class="text-xs text-[var(--muted-foreground)]">
+          السر في الجودة: التعديلات الصوتية (التشكيل وتحويل القاف) بتروح <strong>لمحرك الصوت أو ميوز فقط</strong>، لكن <strong>نص الكابشن على الشاشة</strong> بيفضل مكتوب بالمصري الطبيعي النظيف.
+        </p>
+      </div>
+
+      <!-- Interactive Word Inspector -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold">مراجع الكلمات التفاعلي (اضغط على أي كلمة لتعديل نطقها)</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">الكلمات المحددة بالأصفر ليها أكتر من نطق ومعنى في المصري — اضغط عليها واختار المعنى الصح!</p>
+          </div>
+          <div class="flex items-center gap-3 text-xs text-[var(--muted-foreground)]">
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[var(--warning)] inline-block"></span> ملتبسة</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[var(--primary)] inline-block"></span> من قاموسك</span>
+          </div>
+        </div>
+        <div id="wordChips" class="flex flex-wrap gap-2 py-1 min-h-[52px]"></div>
+      </div>
+
+      <!-- Dual Output: Spoken Phonetic vs Clean Display -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold">النص الصوتي المُجهَّز</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">ده اللي بيتبعت لمحرك الصوت أو لميوز</p>
+            </div>
+            <button type="button" id="copySpokenBtn" class="touch-btn px-3.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">نسخ</button>
+          </div>
+          <textarea id="spokenOutput" rows="5" class="w-full rounded-xl border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] p-3 text-base leading-8 focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"></textarea>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+            <span id="scriptStats">0 كلمة · ~0 ثانية</span>
+            <button type="button" id="sendToVoiceBtn" class="touch-btn px-3.5 rounded-xl border border-[var(--primary)] text-[var(--primary)] font-semibold text-xs">
+              تجهيز للتوليد الصوتي (سطر بسطر) ←
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold">نص الكابشن النظيف (للشاشة)</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">كتابة مصرية طبيعية من غير رموز صوتية</p>
+            </div>
+            <button type="button" id="copyCleanBtn" class="touch-btn px-3.5 rounded-xl bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-semibold">نسخ</button>
+          </div>
+          <textarea id="cleanOutput" rows="5" class="w-full rounded-xl border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] p-3 text-base leading-8" readonly></textarea>
+          <div class="text-xs text-[var(--muted-foreground)]">
+            يستخدم تلقائياً عند تصدير ملف <code class="px-1 rounded bg-[var(--content)]">.SRT</code> والترجمة على الفيديو.
+          </div>
+        </div>
+      </div>
+
+      <!-- Muse Prompt Builder -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold">مولّد البرومبت الجاهز لـ Muse Video 2</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">اختار نوع الريل وهيديك برومبت مضبوط تتنسخه مباشرة</p>
+          </div>
+          <div class="flex items-center gap-1.5 bg-[var(--content)] p-1 rounded-xl border border-[var(--border)]">
+            <button type="button" data-muse-mode="broll" class="muse-mode-btn touch-btn px-3 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">مشاهد وصوت منفصل (الأضمن)</button>
+            <button type="button" data-muse-mode="talking" class="muse-mode-btn touch-btn px-3 rounded-lg text-xs font-semibold text-[var(--foreground)]">شخصية بتتكلم في الكاميرا</button>
+          </div>
+        </div>
+
+        <div id="museModeHint" class="text-xs p-3 rounded-xl bg-[var(--content)] border border-[var(--card-border)] text-[var(--muted-foreground)]"></div>
+
+        <pre id="musePromptBox" dir="ltr" class="w-full rounded-xl border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] p-3.5 text-xs sm:text-sm leading-relaxed whitespace-pre-wrap break-words font-sans text-left"></pre>
+
+        <div class="flex flex-wrap items-center justify-end gap-2">
+          <button type="button" id="copyMusePromptBtn" class="touch-btn px-4 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold">نسخ برومبت ميوز</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: Voice Studio (Line by Line) -->
+    <section id="panel-voice" class="hidden space-y-4">
+      <!-- Engine Picker -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <button type="button" data-engine="gemini" class="engine-card rounded-2xl p-3.5 text-right space-y-1 touch-btn">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-sm font-bold">Gemini TTS (مجاني)</span>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-[var(--content)] text-[var(--success)] font-semibold">الأقوى لهجة</span>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)]">بيفهم أمر اللهجة المصرية + نبرات طبيعية (حماسي/هادي) + Free Tier.</p>
+        </button>
+
+        <button type="button" data-engine="azure" class="engine-card rounded-2xl p-3.5 text-right space-y-1 touch-btn">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-sm font-bold">Azure ar-EG (مجاني F0)</span>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-[var(--content)] text-[var(--foreground)] font-semibold">سلمى وشاكر</span>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)]">500 ألف حرف شهرياً مجاناً + تحكم دقيق بالسرعة و SSML.</p>
+        </button>
+
+        <button type="button" data-engine="local" class="engine-card active rounded-2xl p-3.5 text-right space-y-1 touch-btn">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-sm font-bold">محلي / بدون مفتاح</span>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-[var(--content)] text-[var(--muted-foreground)] font-semibold">صفر حسابات</span>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)]">معاينة إيقاع بالمتصفح + رفع ملفات صوت (VoiceTut/NAMAA/تسجيلك).</p>
+        </button>
+      </div>
+
+      <!-- Engine Settings Bar -->
+      <div id="voiceSettingsBar" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+        <!-- Populated dynamically per engine -->
+      </div>
+
+      <!-- Batch Controls -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="generateAllBtn" class="touch-btn px-4 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold">توليد كل الأسطر</button>
+          <button type="button" id="refreshLinesBtn" class="touch-btn px-3.5 rounded-xl border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] text-xs font-semibold">إعادة تقسيم من السكريبت</button>
+          <button type="button" id="addLineBtn" class="touch-btn px-3.5 rounded-xl border border-[var(--border)] text-xs font-semibold">+ سطر جديد</button>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <label class="flex items-center gap-2 text-[var(--muted-foreground)]">
+            فاصل الصمت:
+            <select id="silenceGapMs" class="rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-2 py-1.5 text-xs">
+              <option value="150">0.15 ث</option>
+              <option value="280" selected>0.28 ث</option>
+              <option value="450">0.45 ث</option>
+              <option value="700">0.70 ث</option>
+            </select>
+          </label>
+          <button type="button" id="mergeWavBtn" class="touch-btn px-3.5 rounded-xl bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-semibold">دمج وتحميل WAV</button>
+          <button type="button" id="exportSrtBtn" class="touch-btn px-3.5 rounded-xl border border-[var(--border)] text-xs font-semibold">تحميل SRT</button>
+        </div>
+      </div>
+
+      <!-- Merged Audio Preview -->
+      <div id="mergedAudioCard" class="hidden bg-[var(--card)] border border-[var(--success)] rounded-2xl p-4 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-sm font-bold text-[var(--success)]">الصوت المصري المدمج جاهز</span>
+          <div class="flex items-center gap-2">
+            <a id="downloadMergedWav" download="masry-voiceover.wav" class="touch-btn inline-flex items-center px-3.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">تحميل WAV</a>
+            <button type="button" id="goToMuxerBtn" class="touch-btn px-3.5 rounded-xl border border-[var(--border)] text-xs font-semibold">إرساله لدمج الفيديو ←</button>
+          </div>
+        </div>
+        <audio id="mergedAudioPlayer" controls class="w-full"></audio>
+        <p id="mergedAudioMeta" class="text-xs text-[var(--muted-foreground)]"></p>
+      </div>
+
+      <!-- Lines List -->
+      <div id="linesContainer" class="space-y-3"></div>
+    </section>
+
+    <!-- TAB 3: Video Muxer -->
+    <section id="panel-muxer" class="hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- Controls -->
+        <div class="space-y-4">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+            <h2 class="text-sm font-bold">١. ارفع فيديو ميوز والصوت المصري</h2>
+
+            <div class="space-y-2">
+              <label class="block text-xs font-semibold text-[var(--muted-foreground)]">فيديو من ميوز (MP4 / WebM / MOV)</label>
+              <input id="videoFileInput" type="file" accept="video/*" class="block w-full text-xs text-[var(--muted-foreground)] file:ml-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-[var(--primary)] file:text-[var(--primary-foreground)] cursor-pointer" />
+              <p id="videoFileInfo" class="text-xs text-[var(--muted-foreground)]">لم يتم اختيار فيديو بعد.</p>
+            </div>
+
+            <div class="space-y-2 pt-2 border-t border-[var(--card-border)]">
+              <label class="block text-xs font-semibold text-[var(--muted-foreground)]">الصوت المصري البديل (يُعبّأ تلقائياً بعد دمج الصوت أو ارفعه يدوياً)</label>
+              <input id="voiceFileInput" type="file" accept="audio/*" class="block w-full text-xs text-[var(--muted-foreground)] file:ml-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-[var(--secondary)] file:text-[var(--secondary-foreground)] cursor-pointer" />
+              <p id="voiceFileInfo" class="text-xs text-[var(--muted-foreground)]">لا يوجد صوت جاهز بعد.</p>
+            </div>
+
+            <div class="space-y-2 pt-2 border-t border-[var(--card-border)]">
+              <label class="block text-xs font-semibold text-[var(--muted-foreground)]">موسيقى خلفية اختيارية</label>
+              <input id="bgmFileInput" type="file" accept="audio/*" class="block w-full text-xs text-[var(--muted-foreground)] file:ml-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-[var(--content)] file:text-[var(--foreground)] cursor-pointer" />
+            </div>
+          </div>
+
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+            <h2 class="text-sm font-bold">٢. موازنة الصوت والكابشن</h2>
+
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="muteMuseBtn" class="toggle-pill active"><span class="toggle-dot"></span>كتم صوت ميوز الأصلي تماماً</button>
+              <button type="button" id="showCaptionsBtn" class="toggle-pill active"><span class="toggle-dot"></span>إظهار الكابشن المصري النظيف</button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <label class="space-y-1 text-xs">
+                <div class="flex justify-between"><span>صوت التعليق المصري</span><span id="voiceVolLabel">100%</span></div>
+                <input id="voiceVol" type="range" min="0" max="150" value="100" class="range-slider" />
+              </label>
+              <label class="space-y-1 text-xs">
+                <div class="flex justify-between"><span>صوت الموسيقى</span><span id="bgmVolLabel">18%</span></div>
+                <input id="bgmVol" type="range" min="0" max="100" value="18" class="range-slider" />
+              </label>
+              <label class="space-y-1 text-xs">
+                <div class="flex justify-between"><span>حجم الكابشن</span><span id="capSizeLabel">42</span></div>
+                <input id="capSize" type="range" min="24" max="68" value="42" class="range-slider" />
+              </label>
+              <label class="space-y-1 text-xs">
+                <div class="flex justify-between"><span>مكان الكابشن (من الأسفل)</span><span id="capPosLabel">18%</span></div>
+                <input id="capPos" type="range" min="6" max="48" value="18" class="range-slider" />
+              </label>
+            </div>
+
+            <div class="flex flex-wrap gap-2 pt-2">
+              <button type="button" id="previewSyncBtn" class="touch-btn flex-1 px-4 rounded-xl bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-sm font-semibold">تشغيل معاينة متزامنة</button>
+              <button type="button" id="stopSyncBtn" class="touch-btn px-4 rounded-xl border border-[var(--border)] text-sm font-semibold">إيقاف</button>
+            </div>
+
+            <button type="button" id="exportReelBtn" class="touch-btn w-full px-4 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-bold">
+              تصدير الريل النهائي (WebM مع الصوت والكابشن)
+            </button>
+            <p id="exportProgress" class="text-xs text-[var(--muted-foreground)] hidden"></p>
+            <a id="downloadReelLink" download="masry-reel.webm" class="hidden touch-btn w-full inline-flex items-center justify-center rounded-xl border border-[var(--success)] text-[var(--success)] text-sm font-bold">تحميل الريل المدمج</a>
+          </div>
+
+          <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-2xl p-4 space-y-2">
+            <h3 class="text-sm font-bold">ملحوظة مهمة بخصوص ريلز الشخصية (Talking Head)</h3>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+              لو الريل فيه <strong>مشاهد/لقطات (B-roll)</strong>: كتم صوت ميوز وتركيب الصوت المصري هنا بيديك نتيجة ممتازة فوراً.<br />
+              لو فيه <strong>شخصية بتتكلم بوشها في الكاميرا</strong>: تغيير الصوت لوحده هيخلّي حركة الشفايف مش مطابقة. الحل السريع: اعمل الفيديو في ميوز من غير كلام أو خُد الفيديو مع الصوت المصري اللي صدّرته من هنا وحطهم في أداة <strong>Lip-Sync</strong> سريعة (زي Hedra / LivePortrait / Sync) أو قسّم كلام الشخصية لمقاطع قصيرة (4–6 ثواني) بالوضع الصوتي من التاب الأول.
+            </p>
+          </div>
+        </div>
+
+        <!-- Live Preview Canvas -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 flex flex-col items-center justify-center gap-3">
+          <div class="w-full flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+            <span>معاينة الريل (9:16)</span>
+            <span id="muxerStatus">جاهز</span>
+          </div>
+          <div class="w-full flex justify-center bg-[var(--content)] rounded-2xl border border-[var(--card-border)] p-3 overflow-hidden">
+            <canvas id="reelCanvas" width="720" height="1280" class="aspect-reel rounded-xl bg-black max-w-full"></canvas>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)] text-center">
+            لو بتستخدم Safari على آيباد وحصل تقييد في تصدير WebM بالصوت، تقدر تحمل <strong>WAV + SRT</strong> من تاب توليد الصوت وتحطهم مباشرة في <strong>CapCut</strong> خلال دقيقة.
+          </p>
+        </div>
+      </div>
+
+      <!-- Hidden media elements for mixing -->
+      <video id="srcVideo" playsinline crossorigin="anonymous" class="hidden"></video>
+      <audio id="srcVoice" crossorigin="anonymous" class="hidden"></audio>
+      <audio id="srcBgm" loop crossorigin="anonymous" class="hidden"></audio>
+    </section>
+
+    <!-- TAB 4: Dictionary & API Keys -->
+    <section id="panel-settings" class="hidden space-y-4">
+      <!-- API Keys -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-4">
+        <div class="space-y-1">
+          <h2 class="text-base font-bold">مفاتيح الربط المجانية (اختياري — تُحفظ على جهازك فقط)</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">
+            المفاتيح بتتحفظ محلياً داخل متصفح التابلت (<code class="px-1 rounded bg-[var(--content)]">localStorage</code>) ولا بتتبعت لأي سيرفر وسيط. لو فاتح الأداة جوه معاينة محمية ومنعت الاتصال الخارجي، افتح ملف <strong>index.html</strong> المستقل مباشرة في Chrome أو Safari على التابلت.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--content)] p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-bold">Google Gemini API (Free Tier)</h3>
+              <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-xs text-[var(--link)] underline">احصل على مفتاح مجاني</a>
+            </div>
+            <input id="geminiKeyInput" type="password" placeholder="AIzaSy..." class="w-full rounded-xl border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] px-3 py-2.5 text-sm font-mono" dir="ltr" />
+            <div class="grid grid-cols-2 gap-2">
+              <label class="text-xs space-y-1">
+                <span class="text-[var(--muted-foreground)]">الموديل</span>
+                <select id="geminiModelSelect" class="w-full rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] px-2 py-2 text-xs" dir="ltr">
+                  <option value="gemini-3.1-flash-tts-preview">gemini-3.1-flash-tts-preview</option>
+                  <option value="gemini-3.8-flash-tts">gemini-3.8-flash-tts</option>
+                  <option value="gemini-2.5-flash-preview-tts">gemini-2.5-flash-preview-tts</option>
+                </select>
+              </label>
+              <label class="text-xs space-y-1">
+                <span class="text-[var(--muted-foreground)]">الصوت</span>
+                <select id="geminiVoiceSelect" class="w-full rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] px-2 py-2 text-xs" dir="ltr">
+                  <option value="Kore">Kore (طبيعي وواضح)</option>
+                  <option value="Puck">Puck (حيوي للريلز)</option>
+                  <option value="Charon">Charon (رجالي عميق)</option>
+                  <option value="Aoede">Aoede (نسائي هادي)</option>
+                  <option value="Zephyr">Zephyr (شبابي خفيف)</option>
+                  <option value="Fenrir">Fenrir (قوي وحماسي)</option>
+                  <option value="Leda">Leda (دافئ)</option>
+                  <option value="Orus">Orus (رسمي/شرح)</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--content)] p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-bold">Microsoft Azure Speech (F0 مجاني)</h3>
+              <a href="https://portal.azure.com/" target="_blank" rel="noopener" class="text-xs text-[var(--link)] underline">إنشاء Speech مجاني</a>
+            </div>
+            <input id="azureKeyInput" type="password" placeholder="Subscription Key..." class="w-full rounded-xl border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] px-3 py-2.5 text-sm font-mono" dir="ltr" />
+            <div class="grid grid-cols-2 gap-2">
+              <label class="text-xs space-y-1">
+                <span class="text-[var(--muted-foreground)]">المنطقة (Region)</span>
+                <input id="azureRegionInput" type="text" placeholder="eastus" value="eastus" class="w-full rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] px-2.5 py-2 text-xs font-mono" dir="ltr" />
+              </label>
+              <label class="text-xs space-y-1">
+                <span class="text-[var(--muted-foreground)]">الصوت المصري</span>
+                <select id="azureVoiceSelect" class="w-full rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] px-2 py-2 text-xs" dir="ltr">
+                  <option value="ar-EG-ShakirNeural">Shakir (رجالي مصري)</option>
+                  <option value="ar-EG-SalmaNeural">Salma (نسائي مصري)</option>
+                </select>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="saveKeysBtn" class="touch-btn px-5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold">حفظ الإعدادات</button>
+          <button type="button" id="clearKeysBtn" class="touch-btn px-4 rounded-xl border border-[var(--border)] text-xs text-[var(--error)]">مسح المفاتيح</button>
+        </div>
+      </div>
+
+      <!-- Custom Egyptian Dictionary -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold">قاموسي المصري الشخصي</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">أي كلمة صلحتها بنفسك (اسم براند، مصطلح، كلمة بتتغلط) احفظها هنا وهتتصلح تلقائياً في كل ريل بعد كده.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="exportDictBtn" class="touch-btn px-3 rounded-xl border border-[var(--border)] text-xs font-semibold">تصدير JSON</button>
+            <label class="touch-btn inline-flex items-center px-3 rounded-xl border border-[var(--border)] text-xs font-semibold cursor-pointer">
+              استيراد JSON
+              <input id="importDictInput" type="file" accept="application/json" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <input id="dictOrigInput" type="text" placeholder="الكلمة الأصلية (مثلاً: قالك)" class="rounded-xl border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-3 py-2.5 text-sm" />
+          <input id="dictFixedInput" type="text" placeholder="النطق الصحيح (مثلاً: آلَّك)" class="rounded-xl border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-3 py-2.5 text-sm" />
+          <button type="button" id="addDictBtn" class="touch-btn px-4 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold">+ حفظ في قاموسي</button>
+        </div>
+
+        <div id="customDictList" class="space-y-2 max-h-72 overflow-y-auto pt-1"></div>
+      </div>
+
+      <!-- Free Local Open-Source Egyptian Models Info -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-2">
+        <h2 class="text-sm font-bold">بدائل مصرية مفتوحة المصدر (مجانية 100% بدون API)</h2>
+        <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+          لو حابب تشتغل بدون أي حساب أو مفتاح، انسخ السطور المُشكَّلة من تاب «توليد الصوت» وولّدها من أحد الموديلات المصرية المتخصصة مجاناً، وبعدين ارفع ملف الصوت جوه كل سطر هنا للدمج مع فيديو ميوز:
+        </p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 text-xs">
+          <a href="https://huggingface.co/mohammedaly22/VoiceTut-TTS" target="_blank" rel="noopener" class="p-3 rounded-xl border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] space-y-1">
+            <div class="font-bold text-[var(--link)]">VoiceTut-TTS (مصري أصيل)</div>
+            <div class="text-[var(--muted-foreground)]">مبني على OmniVoice، يدعم دمج العربي والإنجليزي + 19 صوت + استنساخ صوت.</div>
+          </a>
+          <a href="https://huggingface.co/NAMAA-Space/NAMAA-Egyptian-TTS" target="_blank" rel="noopener" class="p-3 rounded-xl border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] space-y-1">
+            <div class="font-bold text-[var(--link)]">NAMAA-Egyptian-TTS (رخصة MIT)</div>
+            <div class="text-[var(--muted-foreground)]">موديل مفتوح المصدر مخصص لنبرة وإيقاع الكلام المصري اليومي.</div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Word Disambiguation / Edit Modal -->
+  <div id="wordModal" class="modal-backdrop hidden" style="display: none;" role="dialog" aria-modal="true" aria-labelledby="wordModalTitle">
+    <div class="w-full max-w-md bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3 shadow-xl">
+      <div class="flex items-center justify-between gap-2">
+        <h3 id="wordModalTitle" class="text-base font-bold">تعديل نطق كلمة</h3>
+        <button type="button" id="closeWordModal" class="w-9 h-9 rounded-lg border border-[var(--border)] text-sm font-bold">×</button>
+      </div>
+      <div id="wordModalOptions" class="grid grid-cols-1 gap-2"></div>
+      <div class="space-y-2 pt-2 border-t border-[var(--card-border)]">
+        <label class="block text-xs text-[var(--muted-foreground)]">أو اكتب التشكيل/النطق الصوتي بنفسك:</label>
+        <input id="wordModalCustom" type="text" class="w-full rounded-xl border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-3 py-2.5 text-base" />
+        <label class="flex items-center gap-2 text-xs text-[var(--muted-foreground)]">
+          <input id="wordModalSaveGlobal" type="checkbox" checked class="w-4 h-4 accent-[var(--primary)]" />
+          احفظ الكلمة دي في «قاموسي الشخصي» لكل الريلز الجاية
+        </label>
+        <div class="flex gap-2">
+          <button type="button" id="wordModalApply" class="touch-btn flex-1 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold">تطبيق</button>
+          <button type="button" id="wordModalReset" class="touch-btn px-4 rounded-xl border border-[var(--border)] text-xs text-[var(--muted-foreground)]">إلغاء التخصيص</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast"></div>
+
+  <script>
+    (() => {
+      // ============================================================
+      // 1. EGYPTIAN ARABIC LINGUISTIC DATA
+      // ============================================================
+      const HOMOGRAPHS = {
+        'كتب': [{ text: 'كَتَبَ', hint: 'فعل ماضي (هو كتب)' }, { text: 'كُتُب', hint: 'جمع كتاب' }],
+        'علم': [{ text: 'عِلْم', hint: 'معرفة / دراسة' }, { text: 'عَلِّم', hint: 'فعل أمر (علّم نفسك)' }, { text: 'عَلَّم', hint: 'ماضي (علّم الناس)' }, { text: 'عَلَم', hint: 'راية / علم مصر' }],
+        'فهم': [{ text: 'فِهِم', hint: 'مصري: استوعب' }, { text: 'فَهَّم', hint: 'شرح لحد تاني' }, { text: 'فَهْم', hint: 'مصدر (طريقة الفهم)' }],
+        'سلم': [{ text: 'سَلِّم', hint: 'قول سلام / ادّي' }, { text: 'سِلِّم', hint: 'درَج' }, { text: 'سَلَّم', hint: 'ماضي: أعطى/رحّب' }],
+        'حب': [{ text: 'حُبّ', hint: 'عاطفة' }, { text: 'حَبّ', hint: 'ماضي (هو حبّ) أو حبوب' }],
+        'قبل': [{ text: 'قَبْل', hint: 'عكس بعد (زمان)' }, { text: 'قِبِل', hint: 'مصري: وافق' }],
+        'بعد': [{ text: 'بَعْد', hint: 'عكس قبل (زمان)' }, { text: 'بُعْد', hint: 'مسافة / بُعد نظر' }],
+        'عقد': [{ text: 'عَقْد', hint: 'اتفاق / 10 سنين' }, { text: 'عِقْد', hint: 'سلسلة' }],
+        'شعر': [{ text: 'شَعْر', hint: 'شعر الراس' }, { text: 'شِعْر', hint: 'قصيدة' }, { text: 'شَعَر', hint: 'أحسّ' }],
+        'نفس': [{ text: 'نَفْس', hint: 'نفس الحاجة / الذات' }, { text: 'نَفَس', hint: 'شهيق وزفير' }],
+        'عمل': [{ text: 'عَمِل', hint: 'مصري: فعَل / سوّى' }, { text: 'عَمَل', hint: 'شغل / مهمة' }],
+        'ملك': [{ text: 'مَلِك', hint: 'حاكم' }, { text: 'مِلْك', hint: 'ملكية خاصة' }, { text: 'مَلَك', hint: 'ملاك' }],
+        'سن': [{ text: 'سِنّ', hint: 'عُمر أو سِنّة' }, { text: 'سَنّ', hint: 'حدّد السكين' }],
+        'جد': [{ text: 'جِدّ', hint: 'حقيقي / بجد' }, { text: 'جَدّ', hint: 'أبو الأب' }],
+        'بر': [{ text: 'بَرّ', hint: 'يابس / خارج' }, { text: 'بِرّ', hint: 'بر الوالدين' }],
+        'فرق': [{ text: 'فَرْق', hint: 'اختلاف' }, { text: 'فِرَق', hint: 'جمع فرقة' }, { text: 'فَرَّق', hint: 'قسّم / ميّز' }],
+        'حمل': [{ text: 'حَمِّل', hint: 'أمر: نزّل ملف' }, { text: 'حَمَّل', hint: 'ماضي: نزّل' }, { text: 'حِمْل', hint: 'ثِقْل' }, { text: 'حَمْل', hint: 'فترة حمل' }],
+        'صور': [{ text: 'صَوَّر', hint: 'التقط صورة / فيديو' }, { text: 'صُوَر', hint: 'جمع صورة' }],
+        'دور': [{ text: 'دَوَّر', hint: 'ابحث' }, { text: 'دَوْر', hint: 'طابق / مهمة' }],
+        'قدر': [{ text: 'قِدِر', hint: 'مصري: استطاع' }, { text: 'قَدَر', hint: 'نصيب' }, { text: 'قَدَّر', hint: 'احترم / قيّم' }],
+        'قدم': [{ text: 'قَدَّم', hint: 'عرَض / قدّم محتوى' }, { text: 'قَدَم', hint: 'رِجل' }],
+        'عرض': [{ text: 'عَرْض', hint: 'تخفيض أو تقديم' }, { text: 'عَرَض', hint: 'ظاهرة / علامة' }],
+        'سعر': [{ text: 'سِعْر', hint: 'ثمن' }, { text: 'سَعَّر', hint: 'حدّد السعر' }],
+        'طول': [{ text: 'طُول', hint: 'مدة / ارتفاع' }, { text: 'طَوَّل', hint: 'أطال الكلام' }],
+        'حط': [{ text: 'حُطّ', hint: 'أمر: ضع' }, { text: 'حَطّ', hint: 'ماضي: وضع' }],
+        'بص': [{ text: 'بُصّ', hint: 'أمر: انظر' }, { text: 'بَصّ', hint: 'ماضي: نظر' }],
+        'رد': [{ text: 'رَدّ', hint: 'إجابة / ردّ فعل' }, { text: 'رُدّ', hint: 'أمر: أجب' }],
+        'شد': [{ text: 'شِدّ', hint: 'أمر: اسحب / اجذب' }, { text: 'شَدّ', hint: 'ماضي: جذب' }],
+        'عد': [{ text: 'عِدّ', hint: 'أمر: احسب' }, { text: 'عَدّ', hint: 'ماضي / عدّ' }],
+        'فك': [{ text: 'فُكّ', hint: 'أمر: حلّ / سيب' }, { text: 'فَكّ', hint: 'ماضي / صَرف' }],
+        'غير': [{ text: 'غَيْر', hint: 'ما عدا / مختلف' }, { text: 'غَيَّر', hint: 'بدّل / عدّل' }],
+        'وصل': [{ text: 'وَصَّل', hint: 'أوصل / ربط' }, { text: 'وِصِل', hint: 'مصري: وصل بنفسه' }, { text: 'وَصْل', hint: 'إيصال' }],
+        'سمع': [{ text: 'سِمِع', hint: 'مصري: أنصت' }, { text: 'سَمَّع', hint: 'أسمع غيره' }],
+        'شغل': [{ text: 'شُغْل', hint: 'عمل / وظيفة' }, { text: 'شَغَّل', hint: 'افتح / فعّل' }],
+        'حل': [{ text: 'حَلّ', hint: 'إجابة / علاج' }, { text: 'حِلّ', hint: 'أمر: عالج' }],
+        'كسب': [{ text: 'كِسِب', hint: 'مصري: فاز / ربح' }, { text: 'كَسَّب', hint: 'أربَح غيره' }],
+        'خسر': [{ text: 'خِسِر', hint: 'مصري: ضاع منه' }, { text: 'خَسَّر', hint: 'سبّب خسارة' }],
+        'رجع': [{ text: 'رِجِع', hint: 'مصري: عاد' }, { text: 'رَجَّع', hint: 'أعاد' }],
+        'طلع': [{ text: 'طِلِع', hint: 'مصري: ظهر / صعد' }, { text: 'طَلَّع', hint: 'أخرج / أنتج' }],
+        'نزل': [{ text: 'نِزِل', hint: 'مصري: هبط / نُشر' }, { text: 'نَزَّل', hint: 'حمّل / نشر' }],
+        'دخل': [{ text: 'دَخَل', hint: 'ولج' }, { text: 'دَخَّل', hint: 'أدخل' }, { text: 'دَخْل', hint: 'راتب / عائد' }],
+        'حصل': [{ text: 'حَصَل', hint: 'جرى / حدث' }, { text: 'حَصَّل', hint: 'جمع' }],
+        'قد': [{ text: 'قَدّ', hint: 'بحجم / مثيل (مصري: أَدّ)' }, { text: 'قَدْ', hint: 'فصحى: احتمال' }],
+        'قال': [{ text: 'قَال', hint: 'فصحى/مصري مخفف' }, { text: 'آل', hint: 'قاهري صريح (لـ ميوز)' }],
+        'خلي': [{ text: 'خَلِّي', hint: 'اترك / اجعل' }, { text: 'خَلِي', hint: 'فاضي / خالي' }],
+        'بيع': [{ text: 'بِيع', hint: 'أمر: بِع' }, { text: 'بَيْع', hint: 'عملية البيع' }]
+      };
+
+      const EGY_DICT = {
+        'اللي':'إِلِّي','عشان':'عَشَان','علشان':'عَلَشَان','ازاي':'إِزَّاي','إزاي':'إِزَّاي',
+        'كده':'كِدَه','كدا':'كِدَه','ده':'دَه','دي':'دِي','دول':'دُول','دلوقتي':'دِلْوَقْتِي',
+        'النهارده':'النَّهَارْدَه','النهاردة':'النَّهَارْدَه','امبارح':'إِمْبَارِح','بكره':'بُكْرَه','بكرة':'بُكْرَه',
+        'بتاع':'بِتَاع','بتاعة':'بِتَاعِة','بتاعه':'بِتَاعِة','بتوع':'بِتُوع','مفيش':'مَفِيش','مافيش':'مَفِيش',
+        'فيه':'فِيه','مش':'مِشْ','بس':'بَسّ','اوي':'أَوِي','أوي':'أَوِي','خالص':'خَالِص','يعني':'يَعْنِي',
+        'يلا':'يَلَّا','طب':'طَبْ','طيب':'طَيِّب','لا':'لَأ','لأ':'لَأ','ايه':'إِيه','إيه':'إِيه',
+        'ليه':'لِيه','فين':'فِين','مين':'مِين','امتى':'إِمْتَى','إمتى':'إِمْتَى','كام':'كَام',
+        'كمان':'كَمَان','برضو':'بَرْضُو','برضه':'بَرْضُو','مثلا':'مَثَلًا','مثلاً':'مَثَلًا',
+        'فعلا':'فِعْلًا','فعلاً':'فِعْلًا','حرفيا':'حَرْفِيًّا','حرفياً':'حَرْفِيًّا','طبعا':'طَبْعًا','طبعاً':'طَبْعًا',
+        'تقريبا':'تَقْرِيبًا','تقريباً':'تَقْرِيبًا','دايما':'دَايْمًا','دايماً':'دَايْمًا','جدا':'جِدًّا','جداً':'جِدًّا',
+        'غالبا':'غَالِبًا','خصوصا':'خُصُوصًا','بسرعه':'بِسُرْعَه','بسرعة':'بِسُرْعَه','بالظبط':'بِالظَّبْط',
+        'معاك':'مَعَاك','ليك':'لِيك','هقولك':'هَقُولَّك','اقولك':'أَقُولَّك','أقولك':'أَقُولَّك',
+        'عايز':'عَايِز','عايزة':'عَايْزَه','عايزه':'عَايْزَه','عايزين':'عَايْزِين','لازم':'لَازِم',
+        'ممكن':'مُمْكِن','تقدر':'تِقْدَر','اقدر':'أَقْدَر','أقدر':'أَقْدَر','نقدر':'نِقْدَر','هتقدر':'هَتِقْدَر',
+        'هتلاقي':'هَتْلَاقِي','تلاقي':'تْلَاقِي','بتلاقي':'بِتْلَاقِي','بنشوف':'بِنْشُوف','بتشوف':'بِتْشُوف',
+        'تشوف':'تْشُوف','هتشوف':'هَتْشُوف','بصراحه':'بِصَرَاحَه','بصراحة':'بِصَرَاحَه',
+        'الخلاصه':'الخُلَاصَه','الخلاصة':'الخُلَاصَه','المشكله':'المُشْكِلَه','المشكلة':'المُشْكِلَه',
+        'مشكله':'مُشْكِلَه','مشكلة':'مُشْكِلَه','الحل':'الحَلّ','الطريقه':'الطَّرِيقَه','الطريقة':'الطَّرِيقَه',
+        'طريقه':'طَرِيقَه','طريقة':'طَرِيقَه','الخطوه':'الخَطْوَه','الخطوة':'الخَطْوَه','خطوه':'خَطْوَه','خطوة':'خَطْوَه',
+        'التاني':'التَّانِي','التانيه':'التَّانْيَه','التانية':'التَّانْيَه','الاول':'الأَوَّل','الأول':'الأَوَّل',
+        'الاولى':'الأُولَى','الأولى':'الأُولَى','الجاي':'الجَاي','الجايه':'الجَايَه','الجاية':'الجَايَه',
+        'فاكر':'فَاكِر','عارفين':'عَارْفِين','عارف':'عَارِف','متاكد':'مِتْأَكِّد','متأكد':'مِتْأَكِّد',
+        'محتاج':'مِحْتَاج','محتاجه':'مِحْتَاجَه','محتاجة':'مِحْتَاجَه','خلينا':'خَلِّينَا','خليك':'خَلِّيك',
+        'خد':'خُد','قولي':'قُولِّي','قول':'قُول','واحد':'وَاحِد','واحده':'وَاحْدَه','واحدة':'وَاحْدَه',
+        'اتنين':'اتْنِين','تلاتة':'تَلَاتَه','تلاته':'تَلَاتَه','اربعة':'أَرْبَعَه','أربعة':'أَرْبَعَه',
+        'خمسه':'خَمْسَه','خمسة':'خَمْسَه','حاجه':'حَاجَه','حاجة':'حَاجَه','حاجات':'حَاجَات',
+        'كل':'كُلّ','بكل':'بِكُلّ','عادي':'عَادِي','ساعتها':'سَاعِتْهَا','وقتها':'وَقْتِهَا','لو':'لَوْ',
+        'عمرك':'عُمْرَك','عمري':'عُمْرِي','الناس':'النَّاس','الفيديو':'الفِيدْيُو','فيديو':'فِيدْيُو',
+        'الريل':'الرِّيل','ريل':'رِيل','الريلز':'الرِّيلْز','الموضوع':'المَوْضُوع','موضوع':'مَوْضُوع',
+        'بسهوله':'بِسُهُولَه','بسهولة':'بِسُهُولَه','ببساطه':'بِبَسَاطَه','ببساطة':'بِبَسَاطَه',
+        'تخيل':'تَخَيَّل','استنى':'اسْتَنَّى','ثواني':'ثَوَانِي','دقيقه':'دَقِيقَه','دقيقة':'دَقِيقَه',
+        'دقايق':'دَقَايِق','تعمل':'تِعْمِل','هتعمل':'هَتِعْمِل','اعمل':'اعْمِل','أعمل':'أَعْمِل',
+        'بتعمل':'بِتِعْمِل','عامل':'عَامِل','عاملة':'عَامْلَه','عامله':'عَامْلَه','بنعمل':'بِنِعْمِل',
+        'شويه':'شْوَيَّه','شوية':'شْوَيَّه','مظبوط':'مَظْبُوط','مضبوط':'مَضْبُوط','صح':'صَحّ','غلط':'غَلَط',
+        'ماشي':'مَاشِي','اهلا':'أَهْلًا','أهلاً':'أَهْلًا','سلام':'سَلَام','ازيك':'إِزَّيَّك','إزيك':'إِزَّيَّك',
+        'هتفهم':'هَتِفْهَم','تفهم':'تِفْهَم','كتير':'كْتِير','قليل':'قُلَيِّل','صغير':'صُغَيَّر',
+        'كبير':'كِبِير','جديد':'جِدِيد','قديم':'قَدِيم','تحت':'تَحْت','فوق':'فُوق','جنب':'جَنْب',
+        'جوه':'جُوَّه','بره':'بَرَّه','عليه':'عَلِيه','عليك':'عَلِيك','علينا':'عَلِينَا','عليهم':'عَلِيهُم',
+        'فيك':'فِيك','فينا':'فِينَا','فيهم':'فِيهُم','معاه':'مَعَاه','معانا':'مَعَانَا','معاهم':'مَعَاهُم',
+        'منه':'مِنُّه','منك':'مِنَّك','مننا':'مِنِّنَا','منهم':'مِنْهُم','عنده':'عَنْدُه','عندك':'عَنْدَك',
+        'عندنا':'عَنْدِنَا','عندهم':'عَنْدَهُم','عندي':'عَنْدِي','كله':'كُلُّه','كلها':'كُلَّهَا',
+        'كلنا':'كُلِّنَا','كلهم':'كُلُّهُم','نفسه':'نَفْسُه','نفسها':'نَفْسَهَا','نفسك':'نَفْسَك','نفسي':'نَفْسِي',
+        'احسن':'أَحْسَن','أحسن':'أَحْسَن','اكتر':'أَكْتَر','أكتر':'أَكْتَر','اقل':'أَقَلّ','أقل':'أَقَلّ',
+        'اسهل':'أَسْهَل','أسهل':'أَسْهَل','اصعب':'أَصْعَب','أصعب':'أَصْعَب','اسرع':'أَسْرَع','أسرع':'أَسْرَع',
+        'اهم':'أَهَمّ','أهم':'أَهَمّ','اول':'أَوَّل','أول':'أَوَّل','اخر':'آخِر','آخر':'آخِر',
+        'الفكره':'الفِكْرَه','الفكرة':'الفِكْرَه','فكره':'فِكْرَه','فكرة':'فِكْرَه',
+        'النقطه':'النُّقْطَه','النقطة':'النُّقْطَه','نقطه':'نُقْطَه','نقطة':'نُقْطَه',
+        'السر':'السِّرّ','سر':'سِرّ','الفرق':'الفَرْق','الحقيقه':'الحَقِيقَه','الحقيقة':'الحَقِيقَه',
+        'حقيقه':'حَقِيقَه','حقيقة':'حَقِيقَه','السؤال':'السُّؤَال','سؤال':'سُؤَال','الجواب':'الجَوَاب',
+        'النتيجه':'النَّتِيجَه','النتيجة':'النَّتِيجَه','نتيجه':'نَتِيجَه','نتيجة':'نَتِيجَه',
+        'لان':'لِأَنّ','لأن':'لِأَنّ','حتى':'حَتَّى','يعمل':'يِعْمِل','بتكون':'بِتْكُون',
+        'يكون':'يْكُون','تكون':'تْكُون','هيكون':'هَيْكُون','هتكون':'هَتْكُون','موجود':'مَوْجُود',
+        'موجوده':'مَوْجُودَه','موجودة':'مَوْجُودَه','وقت':'وَقْت','الوقت':'الوَقْت','مره':'مَرَّه','مرة':'مَرَّه',
+        'مفروض':'مَفْرُوض','المفروض':'المَفْرُوض','المهم':'المُهِمّ','مهم':'مُهِمّ',
+        'اكيد':'أَكِيد','أكيد':'أَكِيد','حقيقي':'حَقِيقِي','كفايه':'كِفَايَه','كفاية':'كِفَايَه',
+        'تفتكر':'تِفْتِكِر','افتكر':'افْتِكِر','بالمصري':'بِالمَصْرِي','المصري':'المَصْرِي',
+        'المصريه':'المَصْرِيَّه','المصرية':'المَصْرِيَّه','مصري':'مَصْرِي','مصريه':'مَصْرِيَّه','مصرية':'مَصْرِيَّه',
+        'اللهجه':'اللَّهْجَه','اللهجة':'اللَّهْجَه','لهجه':'لَهْجَه','لهجة':'لَهْجَه',
+        'سيدي':'سِيدِي','يا':'يَا','يا سيدي':'يَا سِيدِي','الاداه':'الأَدَاه','الأداة':'الأَدَاه','اداه':'أَدَاه','أداة':'أَدَاه',
+        'البرنامج':'البِرْنَامِج','برنامج':'بِرْنَامِج','تطبيق':'تَطْبِيق','ابلكيشن':'أَبْلِيكِيشِن',
+        'ذكاء':'ذَكَاء','اصطناعي':'اصْطِنَاعِي','ميوز':'مِيُوز','كومنت':'كُومِنْت','كومنتات':'كُومِنْتَات',
+        'لايك':'لَايْك','شير':'شِير','فولو':'فُولُو','لينك':'لِينْك','بايو':'بَايُو','جرب':'جَرَّب',
+        'وفر':'وَفَّر','دوس':'دُوس','سيب':'سِيب','بيقول':'بِيقُول','بيقولك':'بِيقُولَّك','يقولك':'يْقُولَّك',
+        'قصة':'قُصَّه','قصه':'قُصَّه','القصة':'القُصَّه','القصه':'القُصَّه','السكريبت':'السْكْرِيبْت','سكريبت':'سْكْرِيبْت',
+        'كلامك':'كَلَامَك','الكلام':'الكَلَام','كلام':'كَلَام','النطق':'النُّطْق','نطق':'نُطْق','غلطات':'غَلَطَات',
+        'الصوت':'الصُّوت','صوت':'صُوت','صوتك':'صُوتَك','تشكيل':'تَشْكِيل','التشكيل':'التَّشْكِيل',
+        'مظبوطه':'مَظْبُوطَه','مظبوطة':'مَظْبُوطَه','جاهز':'جَاهِز','جاهزه':'جَاهْزَه','جاهزة':'جَاهْزَه',
+        'حرف':'حَرْف','الكلمة':'الكِلْمَه','الكلمه':'الكِلْمَه','كلمة':'كِلْمَه','كلمه':'كِلْمَه',
+        'الكلمات':'الكَلِمَات','كلمات':'كَلِمَات','هيبقى':'هَيِبْقَى','يبقى':'يِبْقَى','بقى':'بَقَى','بقي':'بَقَى',
+        'حاجاتك':'حَاجَاتَك','شغلك':'شُغْلَك','معنى':'مَعْنَى','المعنى':'المَعْنَى',
+        'في':'فِي','ثانية':'ثَانْيَه','ثانيه':'ثَانْيَه','الراجل':'الرَّاجِل','راجل':'رَاجِل',
+        'جامد':'جَامِد','جامدة':'جَامْدَه','جامده':'جَامْدَه','الحقيقية':'الحَقِيقِيَّه','الحقيقيه':'الحَقِيقِيَّه',
+        'حقيقية':'حَقِيقِيَّه','حقيقيه':'حَقِيقِيَّه','باستخدام':'بِاسْتِخْدَام','تستخدم':'تِسْتَخْدِم',
+        'استخدم':'اسْتَخْدِم','العملاء':'العُمَلَا','عميل':'عَمِيل','فلوسك':'فُلُوسَك','فلوس':'فُلُوس',
+        'الناس':'النَّاس','الدنيا':'الدُّنْيَا','شوف':'شُوف','هتشوف':'هَتْشُوف','اسمع':'اسْمَع','اقرأ':'اقْرَا',
+        'الذكاء':'الذَّكَاء','الاصطناعي':'الاصْطِنَاعِي','فاهمك':'فَاهْمَك','بيجاوبك':'بِيْجَاوْبَك',
+        'لما':'لَمَّا','بتكتب':'بِتِكْتِب','لاي':'لِأَيّ','لأي':'لِأَيّ','اداة':'أَدَاة','أداة':'أَدَاة',
+        'هي':'هِيَّ','هو':'هُوَّ','بتفكر':'بِتْفَكَّر','زي':'زَيّ','البشر':'البَشَر','بتتنبأ':'بِتِتْنَبَّأ',
+        'تتنبأ':'تِتْنَبَّأ','بالكلمة':'بِالكِلْمَه','تيجي':'تِيجِي','بناء':'بِنَاءً','على':'عَلَى',
+        'ملايين':'مَلَايِين','النصوص':'النُّصُوص','اتدربت':'اتْدَرَّبِت','عليها':'عَلِيهَا',
+        'الاجابة':'الإِجَابَه','الإجابة':'الإِجَابَه','اجابة':'إِجَابَه','إجابة':'إِجَابَه',
+        'بتبهرك':'بِتِبْهِرَك','تبهرك':'تِبْهِرَك','تخمين':'تَخْمِين','احصائي':'إِحْصَائِي',
+        'إحصائي':'إِحْصَائِي','التاريخ':'التَّارِيخ','المرة':'المَرَّه','المره':'المَرَّه',
+        'فاهمة':'فَاهْمَه','فاهمه':'فَاهْمَه','شاطرة':'شَاطْرَه','شاطره':'شَاطْرَه',
+        'التوقع':'التَّوَقُّع','توقع':'تَوَقُّع','تابعني':'تَابِعْنِي','المعلومة':'المَعْلُومَه',
+        'المعلومه':'المَعْلُومَه','معلومة':'مَعْلُومَه','ان':'إِنّ','إن':'إِنّ','افهم':'افْهَم',
+        'بفكر':'بَفَكَّر','بيفكر':'بِيْفَكَّر','تفكر':'تْفَكَّر','الاسئلة':'الأَسْئِلَه','اسئلة':'أَسْئِلَه'
+      };
+
+      const QAF_TO_HAMZA = {
+        'قال':'آل','قالك':'آلَّك','قاللي':'آلِّي','قالت':'آلِت','اقولك':'أَؤُلَّك','أقولك':'أَؤُلَّك',
+        'هقولك':'هَؤُلَّك','قولت':'ؤُلْت','قولتلك':'ؤُلْتِلَّك','قول':'ؤُول','قولي':'ؤُولِّي',
+        'بيقول':'بِيْؤُول','بيقولك':'بِيْؤُلَّك','يقولك':'يْؤُلَّك','تقول':'تْؤُول','هتقول':'هَتْؤُول',
+        'دقيقة':'دَئِيئَه','دقيقه':'دَئِيئَه','دقايق':'دَئَايِئ','الوقت':'الوَأْت','وقت':'وَأْت',
+        'دلوقتي':'دِلْوَأْتِي','قد':'أَدّ','اقدر':'أَأْدَر','أقدر':'أَأْدَر','تقدر':'تِأْدَر','نقدر':'نِأْدَر',
+        'هتقدر':'هَتِأْدَر','قريب':'أُرَيِّب','قليل':'أُلَيِّل','قلب':'أَلْب','قعد':'أَعَد','قعدنا':'أَعَدْنَا',
+        'طريق':'طَرِيء','الطريقة':'الطَّرِيئَه','الطريقه':'الطَّرِيئَه','طريقة':'طَرِيئَه','طريقه':'طَرِيئَه',
+        'حقيقي':'حَئِيئِي','الحقيقة':'الحَئِيئَه','الحقيقه':'الحَئِيئَه','حقيقة':'حَئِيئَه','حقيقه':'حَئِيئَه',
+        'الحقيقية':'الحَئِيئِيَّه','الحقيقيه':'الحَئِيئِيَّه','حقيقية':'حَئِيئِيَّه','حقيقيه':'حَئِيئِيَّه',
+        'بقى':'بَأَى','بقي':'بَأَى','يبقى':'يِبْأَى','هيبقى':'هَيِبْأَى',
+        'تلاقي':'تْلَائِي','هتلاقي':'هَتْلَائِي','بتلاقي':'بِتْلَائِي','لاقيت':'لَائِيت','هتلاقيها':'هَتْلَائِيهَا',
+        'فوق':'فُوء','سوق':'سُوء','نقطة':'نُؤْطَه','نقطه':'نُؤْطَه','النقطة':'النُّؤْطَه','النقطه':'النُّؤْطَه',
+        'صديق':'صَدِيء','موقف':'مَوْئِف','فرق':'فَرْء','دقيق':'دَئِيء','عقل':'عَأْل','عقلي':'عَأْلِي',
+        'قوي':'أَوِي','قديم':'أَدِيم','قدام':'ؤُدَّام','قدامك':'ؤُدَّامَك','قفل':'أَفَل','قابل':'آابِل',
+        'قصة':'ؤُصَّه','قصه':'ؤُصَّه','القصة':'الؤُصَّه','القصه':'الؤُصَّه','قدر':'أِدِر','قِدر':'أِدِر'
+      };
+
+      const ENG_TO_AR = {
+        'ai':'إيه آي','reels':'رِيلْز','reel':'رِيل','muse':'مِيُوز','tiktok':'تِيك تُوك',
+        'instagram':'إِنْسْتِجْرَام','youtube':'يُوتْيُوب','facebook':'فِيسْبُوك','whatsapp':'وَاتْسَاب',
+        'chatgpt':'شَات جِي بِي تِي','gemini':'جِيمِينَاي','azure':'أَزُور','capcut':'كَاب كَات',
+        'lip-sync':'لِيب سِينْك','lipsync':'لِيب سِينْك','voiceover':'فُويْس أُوفَر','voice-over':'فُويْس أُوفَر',
+        'prompt':'بْرُومْبْت','script':'سْكْرِيبْت','video':'فِيدْيُو','audio':'أُودْيُو',
+        'online':'أُونْلَايْن','link':'لِينْك','bio':'بَايُو','follow':'فُولُو','like':'لَايْك',
+        'share':'شِير','comment':'كُومِنْت','subscribe':'سَبْسْكْرَايْب','dm':'دِي إِم',
+        'app':'آب','pdf':'بِي دِي إِف','ui':'يُو آي','api':'إيه بِي آي','ipad':'آيْبَاد',
+        'iphone':'آيْفُون','pro':'بْرُو','free':'فْرِي','b-roll':'بِي رُول','broll':'بِي رُول'
+      };
+
+      const SAMPLES = {
+        tech: `الذكاء الاصطناعي مش فاهمك طب ازاي بيجاوبك؟\nلما بتكتب سؤال لاي اداة ذكاء اصطناعي هي مش بتفكر زي البشر هي بتتنبأ بالكلمة اللي المفروض تيجي بعد كل كلمة.\nبناء على ملايين النصوص اللي اتدربت عليها.\nيعني الاجابة اللي بتبهرك دي هي في الحقيقة اسرع تخمين احصائي في التاريخ.\nفي المرة الجاية لما تبهرك اجابة افتكر هي مش فاهمة هي شاطرة جدا في التوقع.\nتابعني عشان المعلومة الجاية.`,
+        promo: `عمرك سألت نفسك ليه العملاء بتدخل تسأل على السعر وتمشي؟\nالحل أبسط مما تتخيل: عرض واضح، وفيديو قصير يوصل الفكرة في 15 ثانية!\nدلوقتي تقدر تعمل إعلان كامل باللهجة المصرية المظبوطة من غير أخطاء نطق.\nدوس على اللينك في البايو وجرب الأداة بنفسك النهارده.`,
+        story: `الراجل ده كتب كتب كتير، بس اللي فهم كلامه فعلاً هم اللي قعدوا يسمعوا من غير تسرع.\nقبل ما تحكم على أي علم أو عمل جديد، بص على النتيجة وشوف الفرق بنفسك.\nاللي قبل العرض قدر يوفر وقت ومجهود، واللي ساب الفرصة رجع يسأل تاني!`
+      };
+
+      // ============================================================
+      // 2. STATE & STORAGE
+      // ============================================================
+      const STORAGE_KEYS = {
+        dict: 'mvs_custom_dict_v1',
+        settings: 'mvs_settings_v1',
+        opts: 'mvs_opts_v1'
+      };
+
+      const state = {
+        rawScript: SAMPLES.tech,
+        opts: { tashkeel: true, numsEng: true, qaf: false, gaf: false },
+        museMode: 'broll',
+        customDict: safeLoadJSON(STORAGE_KEYS.dict, {}),
+        lineOverrides: {}, // index -> { word: fixed }
+        settings: Object.assign({
+          engine: 'local',
+          geminiKey: '',
+          geminiModel: 'gemini-3.1-flash-tts-preview',
+          geminiVoice: 'Kore',
+          geminiStyle: 'تحدث بلهجة مصرية قاهرية طبيعية جداً وحيوية زي صانع محتوى ريلز، بسرعة متوسطة ومخارج حروف واضحة، الجيم قاهرية صلبة /g/، والقاف همزة خفيفة طبيعية، وتجنب الفصحى أو الخليجي تماماً.',
+          azureKey: '',
+          azureRegion: 'eastus',
+          azureVoice: 'ar-EG-ShakirNeural',
+          azureRate: '1.05',
+          azurePitch: '0%'
+        }, safeLoadJSON(STORAGE_KEYS.settings, {})),
+        lines: [], // { id, cleanText, spokenText, tone, status, audioBlob, audioUrl, duration }
+        mergedWavBlob: null,
+        mergedWavUrl: null,
+        videoUrl: null,
+        bgmUrl: null
+      };
+
+      const savedOpts = safeLoadJSON(STORAGE_KEYS.opts, null);
+      if (savedOpts) Object.assign(state.opts, savedOpts);
+
+      function safeLoadJSON(key, fallback) {
+        try {
+          const v = localStorage.getItem(key);
+          return v ? JSON.parse(v) : fallback;
+        } catch { return fallback; }
+      }
+      function safeSaveJSON(key, val) {
+        try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+      }
+
+      // ============================================================
+      // 3. EGYPTIAN NORMALIZATION & NUMBER-TO-WORDS
+      // ============================================================
+      const DIACRITICS_RE = /[\u064B-\u065F\u0670]/g;
+      function stripDiacritics(s) {
+        return s.replace(DIACRITICS_RE, '');
+      }
+      function normKey(w) {
+        return stripDiacritics(w).trim();
+      }
+
+      function numToEgyptianArabic(n) {
+        n = Math.floor(Math.abs(Number(n)));
+        if (!Number.isFinite(n)) return String(n);
+        if (n === 0) return 'صِفْر';
+        const ones = ['', 'وَاحِد', 'اتْنِين', 'تَلَاتَه', 'أَرْبَعَه', 'خَمْسَه', 'سِتَّه', 'سَبْعَه', 'تَمَانْيَه', 'تِسْعَه'];
+        const teens = ['عَشَرَه', 'حِدَاشَر', 'اتْنَاشَر', 'تَلَاتَّاشَر', 'أَرْبَعْتَاشَر', 'خَمَسْتَاشَر', 'سِتَّاشَر', 'سَبَعْتَاشَر', 'تَمَنْتَاشَر', 'تِسَعْتَاشَر'];
+        const tens = ['', '', 'عِشْرِين', 'تَلَاتِين', 'أَرْبَعِين', 'خَمْسِين', 'سِتِّين', 'سَبْعِين', 'تَمَانِين', 'تِسْعِين'];
+        const hundreds = ['', 'مِيَّه', 'مِيتِين', 'تُلْتُمِيَّه', 'رُبْعُمِيَّه', 'خُمْسُمِيَّه', 'سُتُّمِيَّه', 'سُبْعُمِيَّه', 'تُمْنُمِيَّه', 'تُسْعُمِيَّه'];
+
+        function under1000(x) {
+          const parts = [];
+          const h = Math.floor(x / 100);
+          const rem = x % 100;
+          if (h) parts.push(hundreds[h]);
+          if (rem > 0) {
+            if (rem < 10) parts.push(ones[rem]);
+            else if (rem < 20) parts.push(teens[rem - 10]);
+            else {
+              const o = rem % 10;
+              const t = Math.floor(rem / 10);
+              if (o) parts.push(ones[o] + ' و' + tens[t]);
+              else parts.push(tens[t]);
+            }
+          }
+          return parts.join(' و');
+        }
+
+        if (n >= 1000000) {
+          const m = Math.floor(n / 1000000);
+          const rem = n % 1000000;
+          const mWord = m === 1 ? 'مِلْيُون' : (m === 2 ? 'مِلْيُونِين' : under1000(m) + ' مِلْيُون');
+          return rem ? mWord + ' و' + numToEgyptianArabic(rem) : mWord;
+        }
+        if (n >= 1000) {
+          const k = Math.floor(n / 1000);
+          const rem = n % 1000;
+          const kWord = k === 1 ? 'أَلْف' : (k === 2 ? 'أَلْفِين' : (k <= 10 ? under1000(k) + ' آلَاف' : under1000(k) + ' أَلْف'));
+          return rem ? kWord + ' و' + under1000(rem) : kWord;
+        }
+        return under1000(n);
+      }
+
+      // Split text preserving Arabic & Latin punctuation + whitespace tokens
+      const ARABIC_WORD = /[\u0621-\u064A\u064B-\u065F\u0670\u0671\u067E\u0686\u0698\u06AF]+/;
+      function tokenize(text) {
+        return text.match(/([\u0621-\u064A\u064B-\u065F\u0670\u0671\u067E\u0686\u0698\u06AF]+|[A-Za-z][A-Za-z\-]*|\d+%|[$]\d+|\d+|[\u060C\u061B\u061F\u06D4.,!?;:()\[\]{}"'«»\-]+|\s+|.)/g) || [];
+      }
+
+      function transformToken(tok, idx, opts, customDict, lineOverride) {
+        if (/^\s+$/.test(tok)) return { orig: tok, out: tok, kind: 'ws' };
+        if (!ARABIC_WORD.test(tok) && !/[A-Za-z0-9]/.test(tok)) return { orig: tok, out: tok, kind: 'punct' };
+
+        let out = tok;
+        let kind = 'plain';
+        const plainKey = normKey(tok);
+        const low = tok.toLowerCase();
+
+        // Numbers & % / $
+        if (opts.numsEng && /^\d+%$/.test(tok)) {
+          return { orig: tok, out: numToEgyptianArabic(tok.slice(0, -1)) + ' فِي المِيَّه', kind: 'num' };
+        }
+        if (opts.numsEng && /^\$\d+$/.test(tok)) {
+          return { orig: tok, out: numToEgyptianArabic(tok.slice(1)) + ' دُولَار', kind: 'num' };
+        }
+        if (opts.numsEng && /^\d+$/.test(tok)) {
+          return { orig: tok, out: numToEgyptianArabic(tok), kind: 'num' };
+        }
+
+        // English loanwords
+        if (opts.numsEng && /^[A-Za-z][A-Za-z\-]*$/.test(tok) && ENG_TO_AR[low]) {
+          return { orig: tok, out: ENG_TO_AR[low], kind: 'eng' };
+        }
+
+        // Per-instance override > Custom dict > Homograph > Base dict
+        if (lineOverride && lineOverride[idx] !== undefined) {
+          out = lineOverride[idx];
+          kind = 'custom';
+        } else if (customDict && customDict[plainKey]) {
+          out = customDict[plainKey];
+          kind = 'custom';
+        } else if (HOMOGRAPHS[plainKey]) {
+          out = opts.tashkeel ? HOMOGRAPHS[plainKey][0].text : tok;
+          kind = 'ambiguous';
+        } else if (opts.tashkeel && EGY_DICT[plainKey]) {
+          out = EGY_DICT[plainKey];
+          kind = 'dict';
+        } else if (opts.tashkeel && plainKey.length > 3) {
+          const prefMap = { 'و': 'وِ', 'ب': 'بِ', 'ف': 'فَ', 'ل': 'لِ' };
+          const p = plainKey[0];
+          const rest = plainKey.slice(1);
+          if (prefMap[p]) {
+            if (customDict && customDict[rest]) { out = prefMap[p] + customDict[rest]; kind = 'custom'; }
+            else if (EGY_DICT[rest]) { out = prefMap[p] + EGY_DICT[rest]; kind = 'dict'; }
+          }
+        }
+
+        // Optional Qaf -> Hamza for non-custom spoken lock (for Muse)
+        if (opts.qaf && kind !== 'custom') {
+          if (QAF_TO_HAMZA[plainKey]) {
+            out = QAF_TO_HAMZA[plainKey];
+            if (kind === 'plain' || kind === 'dict') kind = 'qaf';
+          } else if (plainKey.startsWith('و') && QAF_TO_HAMZA[plainKey.slice(1)]) {
+            out = 'وِ' + QAF_TO_HAMZA[plainKey.slice(1)];
+            if (kind === 'plain' || kind === 'dict') kind = 'qaf';
+          }
+        }
+
+        // Experimental Persian Gaf for hard Egyptian /g/
+        if (opts.gaf && /ج/.test(out)) {
+          out = out.replace(/ج/g, 'گ');
+          if (kind === 'plain') kind = 'gaf';
+        }
+
+        return { orig: tok, out, kind, key: plainKey, idx };
+      }
+
+      function processScript(text, opts = state.opts) {
+        const tokens = tokenize(text).map((t, i) => transformToken(t, i, opts, state.customDict, state.lineOverrides));
+        const spoken = tokens.map(t => t.out).join('');
+        // Clean display removes diacritics and converts experimental گ back to ج
+        const clean = text.trim();
+        const ambigCount = tokens.filter(t => t.kind === 'ambiguous').length;
+        return { tokens, spoken, clean, ambigCount };
+      }
+
+      function splitIntoLines(text) {
+        return text
+          .split(/\n+|(?<=[.!؟!?])\s+/)
+          .map(s => s.trim())
+          .filter(Boolean);
+      }
+
+      function estimateSeconds(text) {
+        const words = (text.trim().match(/\S+/g) || []).length;
+        // ~2.3 Egyptian conversational words per second
+        return Math.max(1.2, Math.round((words / 2.3) * 10) / 10);
+      }
+
+      // ============================================================
+      // 4. UI HELPERS
+      // ============================================================
+      const $ = id => document.getElementById(id);
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = $('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
+      }
+
+      function copyText(text, label = 'تم النسخ!') {
+        if (!text) return showToast('مفيش نص للنسخ');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(label)).catch(() => fallbackCopy(text, label));
+        } else {
+          fallbackCopy(text, label);
+        }
+      }
+      function fallbackCopy(text, label) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); showToast(label); } catch { showToast('انسخ النص يدوياً'); }
+        document.body.removeChild(ta);
+      }
+
+      function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      }
+      function escapeXml(s) {
+        return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c]));
+      }
+
+      // ============================================================
+      // 5. TAB NAVIGATION
+      // ============================================================
+      function switchTab(name) {
+        document.querySelectorAll('[role="tab"]').forEach(btn => {
+          btn.setAttribute('aria-selected', btn.dataset.tab === name ? 'true' : 'false');
+        });
+        ['script', 'voice', 'muxer', 'settings'].forEach(p => {
+          $('panel-' + p).classList.toggle('hidden', p !== name);
+        });
+        if (name === 'voice' && state.lines.length === 0) syncLinesFromScript();
+        if (name === 'muxer') drawMuxerFrame();
+      }
+      document.querySelectorAll('[role="tab"]').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // ============================================================
+      // 6. SCRIPT LAB RENDERING
+      // ============================================================
+      let lastProcessed = null;
+
+      function updateEngineBadge() {
+        const map = {
+          gemini: 'محرك الصوت: Gemini TTS (' + state.settings.geminiVoice + ')',
+          azure: 'محرك الصوت: Azure ar-EG (' + (state.settings.azureVoice.includes('Salma') ? 'سلمى' : 'شاكر') + ')',
+          local: 'محرك الصوت: محلي (بدون مفتاح)'
+        };
+        $('engineBadge').textContent = map[state.settings.engine] || map.local;
+      }
+
+      function renderScriptLab() {
+        const res = processScript(state.rawScript);
+        lastProcessed = res;
+        $('spokenOutput').value = res.spoken;
+        $('cleanOutput').value = res.clean;
+
+        const words = (res.clean.match(/\S+/g) || []).length;
+        const est = estimateSeconds(res.clean);
+        $('scriptStats').textContent = `${words} كلمة · ~${est} ثانية`;
+
+        const ambigBadge = $('ambigBadge');
+        if (res.ambigCount > 0) {
+          const n = res.ambigCount;
+          ambigBadge.textContent = n === 1 ? 'كلمة واحدة محتاجة مراجعة' : n === 2 ? 'كلمتان محتاجتان مراجعة' : (n <= 10 ? `${n} كلمات ملتبسة` : `${n} كلمة ملتبسة`);
+          ambigBadge.classList.remove('hidden');
+        } else {
+          ambigBadge.classList.add('hidden');
+        }
+
+        // Interactive word chips
+        const chipsEl = $('wordChips');
+        const wordTokens = res.tokens.filter(t => t.kind !== 'ws' && t.kind !== 'punct');
+        if (wordTokens.length === 0) {
+          chipsEl.innerHTML = '<span class="text-xs text-[var(--muted-foreground)]">اكتب السكريبت فوق عشان تظهر الكلمات هنا وتقدر تعدّل نطق أي كلمة بضغطة.</span>';
+        } else {
+          chipsEl.innerHTML = '';
+          wordTokens.forEach(tok => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'word-chip ' + (tok.kind === 'ambiguous' ? 'ambiguous' : tok.kind === 'custom' ? 'custom' : tok.kind === 'qaf' ? 'qaf' : '');
+            const showOrig = stripDiacritics(tok.out) !== stripDiacritics(tok.orig);
+            btn.innerHTML = `<span>${escapeHtml(tok.out)}</span>` + (showOrig ? `<span class="text-xs text-[var(--muted-foreground)]">(${escapeHtml(tok.orig)})</span>` : '');
+            btn.title = tok.kind === 'ambiguous' ? 'كلمة ليها أكتر من معنى — اضغط للاختيار' : 'اضغط لتعديل نطق الكلمة';
+            btn.addEventListener('click', () => openWordModal(tok));
+            chipsEl.appendChild(btn);
+          });
+        }
+
+        renderMusePrompt(res);
+      }
+
+      function renderMusePrompt(res = lastProcessed || processScript(state.rawScript)) {
+        const est = Math.min(30, Math.ceil(estimateSeconds(res.clean)));
+        const lines = splitIntoLines(res.clean);
+        const hintEl = $('museModeHint');
+        const box = $('musePromptBox');
+
+        if (state.museMode === 'broll') {
+          hintEl.innerHTML = '<strong>أعلى جودة ومضمون 100%:</strong> اطلب من ميوز يعمل الفيديو <strong>من غير كلام</strong> (مشاهد + حركة سينمائية)، وبعدين ركّب صوتنا المصري من تاب «٢. توليد الصوت».';
+          const beats = lines.map((l, i) => `Beat ${i + 1} (~${estimateSeconds(l)}s): Visual B-roll matching "${l}"`).join('\n');
+          box.textContent = `Create a vertical 9:16 cinematic Instagram Reel (${est} seconds total).
+AUDIO RULE: NO spoken dialogue, NO voiceover, NO talking narrator. Subtle ambient sound effects or light soft background music only.
+VISUAL STYLE: Crisp modern mobile creator aesthetic, smooth camera cuts, warm lighting, engaging framing for vertical Reels.
+SCENE BEATS (leave clean lower-third space for Arabic subtitles):
+${beats || 'Beat 1: Engaging opening hook shot.'}
+Do NOT burn any text or Arabic letters into the video.`;
+        } else {
+          hintEl.innerHTML = '<strong>شخصية بتتكلم في الكاميرا:</strong> ننصح تفعيل <strong>«تحويل القاف لهمزة»</strong> لو ميوز لسه بينطقها فصحى. ولو لسه فيه كلمة بايظة، قسّم الريل لمقاطع قصيرة (4–6 ثواني).';
+          box.textContent = `Create a vertical 9:16 realistic talking-head Reel (${est} seconds total).
+SPEAKER ACCENT (CRITICAL): Native Cairo Egyptian Arabic (عامية مصرية قاهرية يومية).
+PRONUNCIATION RULES:
+- Pronounce EVERY letter ج as a HARD /g/ (like English "go", "game"), NEVER as /j/ or /zh/.
+- Use casual Egyptian rhythm, glottal stop /ʔ/ for colloquial ق where appropriate, NOT Modern Standard Arabic (فصحى), NOT Gulf, NOT Levantine.
+- Speak clearly and naturally, energetic Reel creator pacing, accurate lip-sync.
+- Do NOT render any subtitles or Arabic text on screen.
+
+EXACT DIACRITIZED EGYPTIAN SCRIPT TO SPEAK VERBATIM:
+"""
+${res.spoken.trim()}
+"""`;
+        }
+      }
+
+      // Word Modal
+      let activeWordTok = null;
+      function openWordModal(tok) {
+        activeWordTok = tok;
+        $('wordModalTitle').textContent = `تعديل نطق: "${tok.orig}"`;
+        $('wordModalCustom').value = tok.out;
+        const optBox = $('wordModalOptions');
+        optBox.innerHTML = '';
+
+        const optsList = HOMOGRAPHS[tok.key] ? [...HOMOGRAPHS[tok.key]] : [];
+        if (QAF_TO_HAMZA[tok.key]) {
+          optsList.push({ text: QAF_TO_HAMZA[tok.key], hint: 'نطق قاهري بالهمزة (مفيد لـ ميوز)' });
+        }
+        if (EGY_DICT[tok.key] && !optsList.some(o => o.text === EGY_DICT[tok.key])) {
+          optsList.push({ text: EGY_DICT[tok.key], hint: 'التشكيل المصري الافتراضي' });
+        }
+
+        if (optsList.length > 0) {
+          optsList.forEach(o => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'touch-btn w-full rounded-xl border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] px-3.5 py-2.5 flex items-center justify-between text-right';
+            btn.innerHTML = `<span class="text-base font-bold">${escapeHtml(o.text)}</span><span class="text-xs text-[var(--muted-foreground)]">${escapeHtml(o.hint)}</span>`;
+            btn.addEventListener('click', () => {
+              $('wordModalCustom').value = o.text;
+              applyWordModal();
+            });
+            optBox.appendChild(btn);
+          });
+        } else {
+          optBox.innerHTML = '<div class="text-xs text-[var(--muted-foreground)]">مفيش اختيارات جاهزة للكلمة دي — اكتب نطقها أو تشكيلها في الخانة اللي تحت.</div>';
+        }
+
+        const modal = $('wordModal');
+        modal.classList.remove('hidden');
+        modal.style.display = 'flex';
+      }
+
+      function closeWordModal() {
+        const modal = $('wordModal');
+        modal.classList.add('hidden');
+        modal.style.display = 'none';
+        activeWordTok = null;
+      }
+
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && $('wordModal').style.display !== 'none') closeWordModal();
+      });
+
+      function applyWordModal() {
+        if (!activeWordTok) return;
+        const val = $('wordModalCustom').value.trim();
+        if (!val) return;
+        if ($('wordModalSaveGlobal').checked && activeWordTok.key) {
+          state.customDict[activeWordTok.key] = val;
+          safeSaveJSON(STORAGE_KEYS.dict, state.customDict);
+          delete state.lineOverrides[activeWordTok.idx];
+          renderCustomDict();
+          showToast(`تم حفظ "${activeWordTok.key}" → "${val}" في قاموسك`);
+        } else {
+          state.lineOverrides[activeWordTok.idx] = val;
+          showToast('تم تعديل الكلمة في السكريبت الحالي');
+        }
+        renderScriptLab();
+        closeWordModal();
+      }
+
+      $('closeWordModal').addEventListener('click', closeWordModal);
+      $('wordModal').addEventListener('click', e => { if (e.target === $('wordModal')) closeWordModal(); });
+      $('wordModalApply').addEventListener('click', applyWordModal);
+      $('wordModalReset').addEventListener('click', () => {
+        if (!activeWordTok) return;
+        delete state.lineOverrides[activeWordTok.idx];
+        if (state.customDict[activeWordTok.key]) {
+          delete state.customDict[activeWordTok.key];
+          safeSaveJSON(STORAGE_KEYS.dict, state.customDict);
+          renderCustomDict();
+        }
+        renderScriptLab();
+        closeWordModal();
+        showToast('تم إلغاء التخصيص');
+      });
+
+      // Script inputs & toggles
+      $('rawScript').value = state.rawScript;
+      $('rawScript').addEventListener('input', e => {
+        state.rawScript = e.target.value;
+        state.lineOverrides = {};
+        renderScriptLab();
+      });
+
+      function bindToggle(btnId, key) {
+        const el = $(btnId);
+        const sync = () => el.classList.toggle('active', !!state.opts[key]);
+        sync();
+        el.addEventListener('click', () => {
+          state.opts[key] = !state.opts[key];
+          sync();
+          safeSaveJSON(STORAGE_KEYS.opts, state.opts);
+          renderScriptLab();
+        });
+      }
+      bindToggle('optTashkeel', 'tashkeel');
+      bindToggle('optNumsEng', 'numsEng');
+      bindToggle('optQaf', 'qaf');
+      bindToggle('optGaf', 'gaf');
+
+      document.querySelectorAll('[data-sample]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.rawScript = SAMPLES[btn.dataset.sample];
+          state.lineOverrides = {};
+          $('rawScript').value = state.rawScript;
+          renderScriptLab();
+          showToast('تم تحميل المثال');
+        });
+      });
+      $('clearScriptBtn').addEventListener('click', () => {
+        state.rawScript = '';
+        state.lineOverrides = {};
+        $('rawScript').value = '';
+        renderScriptLab();
+      });
+
+      $('copySpokenBtn').addEventListener('click', () => copyText($('spokenOutput').value, 'تم نسخ النص الصوتي!'));
+      $('copyCleanBtn').addEventListener('click', () => copyText($('cleanOutput').value, 'تم نسخ الكابشن النظيف!'));
+      $('copyMusePromptBtn').addEventListener('click', () => copyText($('musePromptBox').textContent, 'تم نسخ برومبت ميوز!'));
+
+      document.querySelectorAll('.muse-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.museMode = btn.dataset.museMode;
+          document.querySelectorAll('.muse-mode-btn').forEach(b => {
+            const active = b === btn;
+            b.classList.toggle('bg-[var(--primary)]', active);
+            b.classList.toggle('text-[var(--primary-foreground)]', active);
+            b.classList.toggle('text-[var(--foreground)]', !active);
+          });
+          renderMusePrompt();
+        });
+      });
+
+      $('sendToVoiceBtn').addEventListener('click', () => {
+        syncLinesFromScript();
+        switchTab('voice');
+        showToast('تم تجهيز الأسطر للتوليد الصوتي');
+      });
+
+      // ============================================================
+      // 7. VOICE STUDIO (Gemini TTS / Azure ar-EG / Local)
+      // ============================================================
+      function setEngine(engine) {
+        state.settings.engine = engine;
+        safeSaveJSON(STORAGE_KEYS.settings, state.settings);
+        document.querySelectorAll('.engine-card').forEach(c => {
+          c.classList.toggle('active', c.dataset.engine === engine);
+        });
+        updateEngineBadge();
+        renderVoiceSettingsBar();
+      }
+      document.querySelectorAll('.engine-card').forEach(card => {
+        card.addEventListener('click', () => setEngine(card.dataset.engine));
+      });
+
+      function renderVoiceSettingsBar() {
+        const bar = $('voiceSettingsBar');
+        const eng = state.settings.engine;
+        if (eng === 'gemini') {
+          const hasKey = !!state.settings.geminiKey;
+          bar.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-sm font-bold">إعدادات Gemini TTS المصري</div>
+              <span class="text-xs font-semibold ${hasKey ? 'text-[var(--success)]' : 'text-[var(--warning)]'}">
+                ${hasKey ? 'المفتاح محفوظ وجاهز' : 'محتاج تضيف مفتاح Gemini المجاني في تاب ٤'}
+              </span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <label class="text-xs space-y-1">
+                <span class="text-[var(--muted-foreground)]">الصوت</span>
+                <select id="vsGeminiVoice" class="w-full rounded-xl border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-3 py-2 text-sm" dir="ltr">
+                  ${['Kore','Puck','Charon','Aoede','Zephyr','Fenrir','Leda','Orus'].map(v => `<option value="${v}" ${state.settings.geminiVoice === v ? 'selected' : ''}>${v}</option>`).join('')}
+                </select>
+              </label>
+              <label class="text-xs space-y-1 sm:col-span-2">
+                <span class="text-[var(--muted-foreground)]">توجيه الأداء المصري (Style Prompt)</span>
+                <input id="vsGeminiStyle" type="text" value="${escapeHtml(state.settings.geminiStyle)}" class="w-full rounded-xl border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-3 py-2 text-xs" />
+              </label>
+            </div>`;
+          $('vsGeminiVoice').addEventListener('change', e => {
+            state.settings.geminiVoice = e.target.value;
+            $('geminiVoiceSelect').value = e.target.value;
+            safeSaveJSON(STORAGE_KEYS.settings, state.settings);
+            updateEngineBadge();
+          });
+          $('vsGeminiStyle').addEventListener('change', e => {
+            state.settings.geminiStyle = e.target.value;
+            safeSaveJSON(STORAGE_KEYS.settings, state.settings);
+          });
+        } else if (eng === 'azure') {
+          const hasKey = !!state.settings.azureKey;
+          bar.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-sm font-bold">إعدادات Azure Arabic (Egypt)</div>
+              <span class="text-xs font-semibold ${hasKey ? 'text-[var(--success)]' : 'text-[var(--warning)]'}">
+                ${hasKey ? 'المفتاح محفوظ (' + escapeHtml(state.settings.azureRegion) + ')' : 'محتاج تضيف مفتاح Azure المجاني في تاب ٤'}
+              </span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <label class="text-xs space-y-1">
+                <span class="text-[var(--muted-foreground)]">الصوت</span>
+                <select id="vsAzureVoice" class="w-full rounded-xl border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-3 py-2 text-sm" dir="ltr">
+                  <option value="ar-EG-ShakirNeural" ${state.settings.azureVoice === 'ar-EG-ShakirNeural' ? 'selected' : ''}>Shakir (رجالي مصري)</option>
+                  <option value="ar-EG-SalmaNeural" ${state.settings.azureVoice === 'ar-EG-SalmaNeural' ? 'selected' : ''}>Salma (نسائي مصري)</option>
+                </select>
+              </label>
+              <label class="text-xs space-y-1">
+                <span class="text-[var(--muted-foreground)]">السرعة (${state.settings.azureRate}x)</span>
+                <input id="vsAzureRate" type="range" min="0.8" max="1.35" step="0.05" value="${state.settings.azureRate}" class="range-slider" />
+              </label>
+              <label class="text-xs space-y-1">
+                <span class="text-[var(--muted-foreground)]">طبقة الصوت (Pitch)</span>
+                <select id="vsAzurePitch" class="w-full rounded-xl border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-3 py-2 text-sm" dir="ltr">
+                  <option value="-6%" ${state.settings.azurePitch === '-6%' ? 'selected' : ''}>أعمق (-6%)</option>
+                  <option value="0%" ${state.settings.azurePitch === '0%' ? 'selected' : ''}>طبيعي (0%)</option>
+                  <option value="+6%" ${state.settings.azurePitch === '+6%' ? 'selected' : ''}>أعلى (+6%)</option>
+                </select>
+              </label>
+            </div>`;
+          $('vsAzureVoice').addEventListener('change', e => {
+            state.settings.azureVoice = e.target.value;
+            $('azureVoiceSelect').value = e.target.value;
+            safeSaveJSON(STORAGE_KEYS.settings, state.settings);
+            updateEngineBadge();
+          });
+          $('vsAzureRate').addEventListener('input', e => {
+            state.settings.azureRate = e.target.value;
+            safeSaveJSON(STORAGE_KEYS.settings, state.settings);
+          });
+          $('vsAzurePitch').addEventListener('change', e => {
+            state.settings.azurePitch = e.target.value;
+            safeSaveJSON(STORAGE_KEYS.settings, state.settings);
+          });
+        } else {
+          bar.innerHTML = `
+            <div class="text-sm font-bold">الوضع المحلي (بدون أي مفتاح أو تسجيل)</div>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+              تقدر تسمع <strong>معاينة إيقاع سريعة</strong> من صوت المتصفح، أو تنسخ السطر المُشكَّل لموديل مصري مجاني زي <strong>VoiceTut-TTS</strong> أو <strong>NAMAA-Egyptian-TTS</strong> (الروابط في تاب ٤)، أو تسجل بصوتك وترفع ملف الصوت جوه كل سطر وبعدين تدمجهم هنا في WAV + SRT + فيديو ميوز.
+            </p>`;
+        }
+      }
+
+      function syncLinesFromScript() {
+        const cleanLines = splitIntoLines($('cleanOutput').value || state.rawScript);
+        const spokenLines = splitIntoLines($('spokenOutput').value || processScript(state.rawScript).spoken);
+        state.lines = cleanLines.map((c, i) => ({
+          id: 'ln_' + Date.now() + '_' + i,
+          cleanText: c,
+          spokenText: spokenLines[i] || processScript(c).spoken,
+          tone: '',
+          status: 'idle',
+          audioBlob: null,
+          audioUrl: null,
+          duration: estimateSeconds(c)
+        }));
+        renderLines();
+      }
+
+      function renderLines() {
+        const cont = $('linesContainer');
+        if (state.lines.length === 0) {
+          cont.innerHTML = '<div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-6 text-center text-sm text-[var(--muted-foreground)]">مفيش أسطر لسه — اكتب السكريبت في تاب ١ أو اضغط «+ سطر جديد».</div>';
+          return;
+        }
+        cont.innerHTML = '';
+        state.lines.forEach((line, i) => {
+          const card = document.createElement('div');
+          card.className = 'bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-2.5';
+          const statusLabel =
+            line.status === 'loading' ? '<span class="text-xs text-[var(--warning)] font-semibold">جاري التوليد...</span>' :
+            line.status === 'ready' ? `<span class="text-xs text-[var(--success)] font-semibold">جاهز (${line.duration.toFixed(1)} ث)</span>` :
+            line.status === 'error' ? '<span class="text-xs text-[var(--error)] font-semibold">حصل خطأ — راجع المفتاح</span>' :
+            `<span class="text-xs text-[var(--muted-foreground)]">تقدير: ~${estimateSeconds(line.cleanText)} ث</span>`;
+
+          card.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] text-xs font-bold inline-flex items-center justify-center">${i + 1}</span>
+                ${statusLabel}
+              </div>
+              <div class="flex items-center gap-1.5">
+                <select data-tone="${i}" class="rounded-lg border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-2 py-1.5 text-xs" title="نبرة Gemini">
+                  <option value="" ${line.tone === '' ? 'selected' : ''}>نبرة طبيعية</option>
+                  <option value="[enthusiastic] " ${line.tone === '[enthusiastic] ' ? 'selected' : ''}>حماسي</option>
+                  <option value="[curious] " ${line.tone === '[curious] ' ? 'selected' : ''}>سؤال/تشويق</option>
+                  <option value="[amused] " ${line.tone === '[amused] ' ? 'selected' : ''}>مبتسم/خفيف</option>
+                  <option value="[calm, clear] " ${line.tone === '[calm, clear] ' ? 'selected' : ''}>هادي وواضح</option>
+                </select>
+                <button type="button" data-del="${i}" class="w-9 h-9 rounded-lg border border-[var(--border)] text-xs text-[var(--error)]" title="حذف السطر">×</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+              <label class="text-xs space-y-1">
+                <span class="text-[var(--muted-foreground)]">النص الصوتي (يتقرأ)</span>
+                <textarea data-spoken="${i}" rows="2" class="w-full rounded-xl border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-3 py-2 text-sm leading-7">${escapeHtml(line.spokenText)}</textarea>
+              </label>
+              <label class="text-xs space-y-1">
+                <span class="text-[var(--muted-foreground)]">نص الكابشن النظيف (يتعرض)</span>
+                <textarea data-clean="${i}" rows="2" class="w-full rounded-xl border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] px-3 py-2 text-sm leading-7">${escapeHtml(line.cleanText)}</textarea>
+              </label>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <button type="button" data-gen="${i}" class="touch-btn px-3.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">
+                ${state.settings.engine === 'local' ? 'معاينة صوت المتصفح' : 'توليد السطر ده'}
+              </button>
+              <button type="button" data-copy-line="${i}" class="touch-btn px-3 rounded-xl border border-[var(--border)] text-xs font-semibold">نسخ للنطق</button>
+              <label class="touch-btn inline-flex items-center px-3 rounded-xl border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] text-xs font-semibold cursor-pointer">
+                رفع صوت للسطر
+                <input type="file" accept="audio/*" data-upload="${i}" class="hidden" />
+              </label>
+            </div>
+            ${line.audioUrl ? `<audio src="${line.audioUrl}" controls class="w-full mt-1"></audio>` : ''}
+            ${line.errorMsg ? `<p class="text-xs text-[var(--error)]">${escapeHtml(line.errorMsg)}</p>` : ''}
+          `;
+          cont.appendChild(card);
+        });
+
+        cont.querySelectorAll('[data-spoken]').forEach(el => {
+          el.addEventListener('input', () => { state.lines[+el.dataset.spoken].spokenText = el.value; });
+        });
+        cont.querySelectorAll('[data-clean]').forEach(el => {
+          el.addEventListener('input', () => { state.lines[+el.dataset.clean].cleanText = el.value; });
+        });
+        cont.querySelectorAll('[data-tone]').forEach(el => {
+          el.addEventListener('change', () => { state.lines[+el.dataset.tone].tone = el.value; });
+        });
+        cont.querySelectorAll('[data-del]').forEach(el => {
+          el.addEventListener('click', () => { state.lines.splice(+el.dataset.del, 1); renderLines(); });
+        });
+        cont.querySelectorAll('[data-copy-line]').forEach(el => {
+          el.addEventListener('click', () => copyText(state.lines[+el.dataset.copyLine].spokenText, 'تم نسخ السطر!'));
+        });
+        cont.querySelectorAll('[data-gen]').forEach(el => {
+          el.addEventListener('click', () => generateSingleLine(+el.dataset.gen));
+        });
+        cont.querySelectorAll('[data-upload]').forEach(el => {
+          el.addEventListener('change', async () => {
+            const file = el.files && el.files[0];
+            if (!file) return;
+            const i = +el.dataset.upload;
+            await attachAudioBlobToLine(i, file);
+            showToast(`تم إرفاق صوت السطر ${i + 1}`);
+          });
+        });
+      }
+
+      async function attachAudioBlobToLine(i, blob) {
+        const line = state.lines[i];
+        if (!line) return;
+        if (line.audioUrl) URL.revokeObjectURL(line.audioUrl);
+        line.audioBlob = blob;
+        line.audioUrl = URL.createObjectURL(blob);
+        try {
+          const dur = await getBlobDuration(blob);
+          if (dur > 0) line.duration = dur;
+        } catch {}
+        line.status = 'ready';
+        line.errorMsg = '';
+        renderLines();
+      }
+
+      function getBlobDuration(blob) {
+        return new Promise((resolve, reject) => {
+          const a = document.createElement('audio');
+          const url = URL.createObjectURL(blob);
+          a.preload = 'metadata';
+          a.onloadedmetadata = () => { URL.revokeObjectURL(url); resolve(a.duration || 0); };
+          a.onerror = () => { URL.revokeObjectURL(url); reject(new Error('bad audio')); };
+          a.src = url;
+        });
+      }
+
+      function base64ToBytes(b64) {
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return bytes;
+      }
+
+      function pcm16ToWavBlob(pcmBytes, sampleRate = 24000, numChannels = 1) {
+        const byteRate = sampleRate * numChannels * 2;
+        const blockAlign = numChannels * 2;
+        const buffer = new ArrayBuffer(44 + pcmBytes.byteLength);
+        const view = new DataView(buffer);
+        const writeStr = (o, s) => { for (let i = 0; i < s.length; i++) view.setUint8(o + i, s.charCodeAt(i)); };
+        writeStr(0, 'RIFF');
+        view.setUint32(4, 36 + pcmBytes.byteLength, true);
+        writeStr(8, 'WAVE');
+        writeStr(12, 'fmt ');
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true); // PCM
+        view.setUint16(22, numChannels, true);
+        view.setUint32(24, sampleRate, true);
+        view.setUint32(28, byteRate, true);
+        view.setUint16(32, blockAlign, true);
+        view.setUint16(34, 16, true);
+        writeStr(36, 'data');
+        view.setUint32(40, pcmBytes.byteLength, true);
+        new Uint8Array(buffer, 44).set(pcmBytes);
+        return new Blob([buffer], { type: 'audio/wav' });
+      }
+
+      async function synthesizeGemini(text, tonePrefix) {
+        const key = state.settings.geminiKey.trim();
+        if (!key) throw new Error('أضف مفتاح Gemini API المجاني أولاً في تاب ٤.');
+        const model = state.settings.geminiModel || 'gemini-3.1-flash-tts-preview';
+        const voice = state.settings.geminiVoice || 'Kore';
+        const style = state.settings.geminiStyle || '';
+        const prompt = `${style}\n\nاقرأ النص التالي فقط بالضبط كما هو:\n${tonePrefix || ''}${text}`;
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+        const body = {
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            responseModalities: ['AUDIO'],
+            speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } }
+          }
+        };
+        const resp = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error((data && data.error && data.error.message) || `Gemini HTTP ${resp.status}`);
+        const part = data.candidates?.[0]?.content?.parts?.find(p => p.inlineData && p.inlineData.data);
+        if (!part) throw new Error('لم يرجع Gemini بيانات صوتية. جرّب موديل أو سطر آخر.');
+        const mime = part.inlineData.mimeType || 'audio/L16;rate=24000';
+        const bytes = base64ToBytes(part.inlineData.data);
+        if (/wav|mpeg|mp3|ogg/i.test(mime)) {
+          return new Blob([bytes], { type: mime.split(';')[0] });
+        }
+        const rateMatch = mime.match(/rate=(\d+)/i);
+        const rate = rateMatch ? Number(rateMatch[1]) : 24000;
+        return pcm16ToWavBlob(bytes, rate, 1);
+      }
+
+      async function synthesizeAzure(text) {
+        const key = state.settings.azureKey.trim();
+        const region = (state.settings.azureRegion || 'eastus').trim();
+        if (!key) throw new Error('أضف مفتاح Azure Speech المجاني أولاً في تاب ٤.');
+        const voice = state.settings.azureVoice || 'ar-EG-ShakirNeural';
+        const ratePct = Math.round((Number(state.settings.azureRate || 1) - 1) * 100);
+        const rateStr = (ratePct >= 0 ? '+' : '') + ratePct + '%';
+        const pitchStr = state.settings.azurePitch || '0%';
+        const ssml = `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="ar-EG">
+  <voice name="${escapeXml(voice)}">
+    <prosody rate="${escapeXml(rateStr)}" pitch="${escapeXml(pitchStr)}">${escapeXml(text)}</prosody>
+  </voice>
+</speak>`;
+        const resp = await fetch(`https://${encodeURIComponent(region)}.tts.speech.microsoft.com/cognitiveservices/v1`, {
+          method: 'POST',
+          headers: {
+            'Ocp-Apim-Subscription-Key': key,
+            'Content-Type': 'application/ssml+xml',
+            'X-Microsoft-OutputFormat': 'audio-24khz-96kbitrate-mono-mp3'
+          },
+          body: ssml
+        });
+        if (!resp.ok) {
+          const msg = await resp.text().catch(() => '');
+          throw new Error(`Azure HTTP ${resp.status}: ${msg.slice(0, 140) || 'راجع المفتاح والمنطقة (Region)'}`);
+        }
+        return await resp.blob();
+      }
+
+      function previewLocalSpeech(text) {
+        if (!('speechSynthesis' in window)) {
+          return showToast('المعاينة الصوتية مش متاحة جوه نافذة المعاينة دي — اختار Gemini/Azure من فوق أو افتح index.html في Chrome أو اضغط «نسخ للنطق» / «رفع صوت للسطر».');
+        }
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        const voices = window.speechSynthesis.getVoices();
+        const arVoice = voices.find(v => /ar-EG/i.test(v.lang)) || voices.find(v => /^ar/i.test(v.lang));
+        if (arVoice) u.voice = arVoice;
+        u.lang = arVoice ? arVoice.lang : 'ar-EG';
+        u.rate = 0.98;
+        window.speechSynthesis.speak(u);
+        showToast(arVoice ? `معاينة محلية (${arVoice.lang})` : 'معاينة إيقاع محلية (بدون صوت عربي مثبت)');
+      }
+
+      async function generateSingleLine(i) {
+        const line = state.lines[i];
+        if (!line || !line.spokenText.trim()) return;
+        if (state.settings.engine === 'local') {
+          previewLocalSpeech(line.spokenText);
+          return;
+        }
+        line.status = 'loading';
+        line.errorMsg = '';
+        renderLines();
+        try {
+          const blob = state.settings.engine === 'gemini'
+            ? await synthesizeGemini(line.spokenText, line.tone)
+            : await synthesizeAzure(line.spokenText);
+          await attachAudioBlobToLine(i, blob);
+          showToast(`تم توليد السطر ${i + 1}`);
+        } catch (err) {
+          line.status = 'error';
+          const isFetchFail = /Failed to fetch|NetworkError/i.test(err.message || '');
+          line.errorMsg = isFetchFail
+            ? 'تعذّر الاتصال المباشر من المتصفح (قد تكون المعاينة محجوبة — افتح ملف index.html المستقل مباشرة في Chrome/Safari على التابلت).'
+            : (err.message || String(err));
+          renderLines();
+        }
+      }
+
+      $('generateAllBtn').addEventListener('click', async () => {
+        if (state.settings.engine === 'local') {
+          showToast('في الوضع المحلي اختار Gemini أو Azure أو ارفع ملف صوت لكل سطر.');
+          return;
+        }
+        for (let i = 0; i < state.lines.length; i++) {
+          await generateSingleLine(i);
+        }
+      });
+      $('refreshLinesBtn').addEventListener('click', () => { syncLinesFromScript(); showToast('تم تحديث الأسطر من السكريبت'); });
+      $('addLineBtn').addEventListener('click', () => {
+        state.lines.push({ id: 'ln_' + Date.now(), cleanText: '', spokenText: '', tone: '', status: 'idle', audioBlob: null, audioUrl: null, duration: 2.5 });
+        renderLines();
+      });
+
+      // Merge all ready audio clips into a single WAV via Web Audio API
+      async function mergeAllToWav() {
+        const ready = state.lines.filter(l => l.audioBlob);
+        if (ready.length === 0) return showToast('مفيش أي سطر صوت جاهز للدمج بعد');
+        const gapSec = Number($('silenceGapMs').value || 280) / 1000;
+        const targetRate = 24000;
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        try {
+          const decoded = [];
+          for (const l of state.lines) {
+            if (!l.audioBlob) continue;
+            const buf = await l.audioBlob.arrayBuffer();
+            const audioBuf = await ctx.decodeAudioData(buf.slice(0));
+            l.duration = audioBuf.duration;
+            decoded.push({ line: l, audioBuf });
+          }
+          const gapSamples = Math.floor(gapSec * targetRate);
+          // Resample each buffer to mono targetRate using OfflineAudioContext
+          const resampledChunks = [];
+          let totalLen = 0;
+          for (let i = 0; i < decoded.length; i++) {
+            const src = decoded[i].audioBuf;
+            const outLen = Math.max(1, Math.ceil(src.duration * targetRate));
+            const off = new OfflineAudioContext(1, outLen, targetRate);
+            const s = off.createBufferSource();
+            s.buffer = src;
+            s.connect(off.destination);
+            s.start(0);
+            const r = await off.startRendering();
+            const ch = r.getChannelData(0);
+            resampledChunks.push(ch);
+            totalLen += ch.length + (i < decoded.length - 1 ? gapSamples : 0);
+          }
+          const pcm = new Uint8Array(totalLen * 2);
+          const dv = new DataView(pcm.buffer);
+          let offset = 0;
+          for (let i = 0; i < resampledChunks.length; i++) {
+            const ch = resampledChunks[i];
+            for (let j = 0; j < ch.length; j++, offset += 2) {
+              const sample = Math.max(-1, Math.min(1, ch[j]));
+              dv.setInt16(offset, sample < 0 ? sample * 0x8000 : sample * 0x7FFF, true);
+            }
+            if (i < resampledChunks.length - 1) offset += gapSamples * 2;
+          }
+          const wavBlob = pcm16ToWavBlob(pcm, targetRate, 1);
+          if (state.mergedWavUrl) URL.revokeObjectURL(state.mergedWavUrl);
+          state.mergedWavBlob = wavBlob;
+          state.mergedWavUrl = URL.createObjectURL(wavBlob);
+
+          $('mergedAudioPlayer').src = state.mergedWavUrl;
+          $('downloadMergedWav').href = state.mergedWavUrl;
+          $('mergedAudioMeta').textContent = `${decoded.length} أسطر مدمجة · المدة الإجمالية: ${(totalLen / targetRate).toFixed(1)} ثانية · 24kHz WAV`;
+          $('mergedAudioCard').classList.remove('hidden');
+
+          // Also push into Muxer audio automatically
+          $('srcVoice').src = state.mergedWavUrl;
+          $('voiceFileInfo').textContent = `الصوت المصري المدمج جاهز (${(totalLen / targetRate).toFixed(1)} ثانية)`;
+          showToast('تم دمج الصوت المصري بنجاح!');
+        } catch (err) {
+          showToast('خطأ في دمج الصوت: ' + (err.message || err));
+        } finally {
+          ctx.close().catch(() => {});
+        }
+      }
+      $('mergeWavBtn').addEventListener('click', mergeAllToWav);
+      $('goToMuxerBtn').addEventListener('click', () => switchTab('muxer'));
+
+      // SRT export using clean text & real/estimated durations
+      function formatSrtTime(sec) {
+        const ms = Math.max(0, Math.round(sec * 1000));
+        const h = Math.floor(ms / 3600000);
+        const m = Math.floor((ms % 3600000) / 60000);
+        const s = Math.floor((ms % 60000) / 1000);
+        const r = ms % 1000;
+        const p = (n, d = 2) => String(n).padStart(d, '0');
+        return `${p(h)}:${p(m)}:${p(s)},${p(r, 3)}`;
+      }
+      function getCaptionTimeline() {
+        const gapSec = Number($('silenceGapMs').value || 280) / 1000;
+        let t = 0;
+        return state.lines.map(l => {
+          const dur = l.duration || estimateSeconds(l.cleanText);
+          const item = { start: t, end: t + dur, text: l.cleanText };
+          t += dur + gapSec;
+          return item;
+        });
+      }
+      $('exportSrtBtn').addEventListener('click', () => {
+        if (state.lines.length === 0) return showToast('مفيش أسطر للتصدير');
+        const tl = getCaptionTimeline();
+        const srt = tl.map((item, idx) => `${idx + 1}\n${formatSrtTime(item.start)} --> ${formatSrtTime(item.end)}\n${item.text}\n`).join('\n');
+        const blob = new Blob([srt], { type: 'text/plain;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'masry-captions.srt';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+        showToast('تم تحميل ملف الكابشن .SRT');
+      });
+
+      // ============================================================
+      // 8. VIDEO + EGYPTIAN AUDIO MUXER (Canvas + Web Audio)
+      // ============================================================
+      const srcVideo = $('srcVideo');
+      const srcVoice = $('srcVoice');
+      const srcBgm = $('srcBgm');
+      const reelCanvas = $('reelCanvas');
+      const rctx = reelCanvas.getContext('2d');
+      let muxerRaf = null;
+      let muteMuse = true;
+      let showCaptions = true;
+      let audioCtxMix = null;
+
+      $('videoFileInput').addEventListener('change', e => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        if (state.videoUrl) URL.revokeObjectURL(state.videoUrl);
+        state.videoUrl = URL.createObjectURL(f);
+        srcVideo.src = state.videoUrl;
+        srcVideo.onloadedmetadata = () => {
+          $('videoFileInfo').textContent = `${f.name} · ${srcVideo.videoWidth}×${srcVideo.videoHeight} · ${srcVideo.duration.toFixed(1)} ث`;
+          drawMuxerFrame();
+        };
+      });
+      $('voiceFileInput').addEventListener('change', e => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        if (state.mergedWavUrl) URL.revokeObjectURL(state.mergedWavUrl);
+        state.mergedWavUrl = URL.createObjectURL(f);
+        srcVoice.src = state.mergedWavUrl;
+        $('voiceFileInfo').textContent = `${f.name} جاهز`;
+      });
+      $('bgmFileInput').addEventListener('change', e => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        if (state.bgmUrl) URL.revokeObjectURL(state.bgmUrl);
+        state.bgmUrl = URL.createObjectURL(f);
+        srcBgm.src = state.bgmUrl;
+        showToast('تم إضافة موسيقى الخلفية');
+      });
+
+      $('muteMuseBtn').addEventListener('click', () => {
+        muteMuse = !muteMuse;
+        $('muteMuseBtn').classList.toggle('active', muteMuse);
+        srcVideo.muted = muteMuse;
+      });
+      $('showCaptionsBtn').addEventListener('click', () => {
+        showCaptions = !showCaptions;
+        $('showCaptionsBtn').classList.toggle('active', showCaptions);
+        drawMuxerFrame();
+      });
+
+      ['voiceVol', 'bgmVol', 'capSize', 'capPos'].forEach(id => {
+        $(id).addEventListener('input', () => {
+          $('voiceVolLabel').textContent = $('voiceVol').value + '%';
+          $('bgmVolLabel').textContent = $('bgmVol').value + '%';
+          $('capSizeLabel').textContent = $('capSize').value;
+          $('capPosLabel').textContent = $('capPos').value + '%';
+          srcVoice.volume = Math.min(1, Number($('voiceVol').value) / 100);
+          srcBgm.volume = Number($('bgmVol').value) / 100;
+          drawMuxerFrame();
+        });
+      });
+
+      function wrapArabicText(ctx, text, maxWidth) {
+        const words = text.split(/\s+/);
+        const lines = [];
+        let cur = '';
+        for (const w of words) {
+          const test = cur ? cur + ' ' + w : w;
+          if (ctx.measureText(test).width > maxWidth && cur) {
+            lines.push(cur);
+            cur = w;
+          } else {
+            cur = test;
+          }
+        }
+        if (cur) lines.push(cur);
+        return lines;
+      }
+
+      function drawMuxerFrame() {
+        const W = reelCanvas.width;
+        const H = reelCanvas.height;
+        rctx.fillStyle = '#111114';
+        rctx.fillRect(0, 0, W, H);
+
+        if (srcVideo.readyState >= 2) {
+          // Cover crop to 9:16
+          const vw = srcVideo.videoWidth, vh = srcVideo.videoHeight;
+          const scale = Math.max(W / vw, H / vh);
+          const dw = vw * scale, dh = vh * scale;
+          rctx.drawImage(srcVideo, (W - dw) / 2, (H - dh) / 2, dw, dh);
+        } else {
+          rctx.fillStyle = '#8b909a';
+          rctx.font = 'bold 30px system-ui, Arial';
+          rctx.textAlign = 'center';
+          rctx.textBaseline = 'middle';
+          rctx.fillText('ارفع فيديو ميوز للمعاينة هنا', W / 2, H / 2);
+        }
+
+        if (showCaptions && state.lines.length > 0) {
+          const t = srcVoice.src && !srcVoice.paused ? srcVoice.currentTime : (srcVideo.currentTime || 0);
+          const tl = getCaptionTimeline();
+          const active = tl.find(item => t >= item.start && t <= item.end) || (t === 0 ? tl[0] : null);
+          if (active && active.text) {
+            const size = Number($('capSize').value || 42);
+            const bottomPct = Number($('capPos').value || 18) / 100;
+            rctx.save();
+            rctx.direction = 'rtl';
+            rctx.textAlign = 'center';
+            rctx.textBaseline = 'middle';
+            rctx.font = `bold ${size}px system-ui, Tahoma, Arial`;
+            const wrapped = wrapArabicText(rctx, active.text, W - 96);
+            const lineH = size * 1.48;
+            const totalH = wrapped.length * lineH + 28;
+            const boxY = H - H * bottomPct - totalH;
+
+            // Pill background for readability
+            rctx.fillStyle = 'rgba(0, 0, 0, 0.68)';
+            const maxW = Math.min(W - 56, Math.max(...wrapped.map(l => rctx.measureText(l).width)) + 52);
+            const bx = (W - maxW) / 2;
+            roundRect(rctx, bx, boxY, maxW, totalH, 20);
+            rctx.fill();
+
+            rctx.fillStyle = '#ffffff';
+            wrapped.forEach((l, idx) => {
+              rctx.fillText(l, W / 2, boxY + 14 + lineH * (idx + 0.5));
+            });
+            rctx.restore();
+          }
+        }
+      }
+
+      function roundRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      function stopMuxerPlayback() {
+        cancelAnimationFrame(muxerRaf);
+        srcVideo.pause();
+        srcVoice.pause();
+        srcBgm.pause();
+        $('muxerStatus').textContent = 'متوقف';
+      }
+
+      $('previewSyncBtn').addEventListener('click', () => {
+        if (!srcVideo.src && !srcVoice.src) return showToast('ارفع فيديو أو ولّد صوت مصري الأول');
+        srcVideo.muted = muteMuse;
+        srcVideo.currentTime = 0;
+        srcVoice.currentTime = 0;
+        srcBgm.currentTime = 0;
+        srcVoice.volume = Math.min(1, Number($('voiceVol').value) / 100);
+        srcBgm.volume = Number($('bgmVol').value) / 100;
+        if (srcVideo.src) srcVideo.play().catch(() => {});
+        if (srcVoice.src) srcVoice.play().catch(() => {});
+        if (srcBgm.src) srcBgm.play().catch(() => {});
+        $('muxerStatus').textContent = 'يعرض المعاينة...';
+        const tick = () => {
+          drawMuxerFrame();
+          if (!srcVideo.paused || !srcVoice.paused) muxerRaf = requestAnimationFrame(tick);
+        };
+        tick();
+      });
+      $('stopSyncBtn').addEventListener('click', stopMuxerPlayback);
+
+      // Export WebM via MediaRecorder
+      $('exportReelBtn').addEventListener('click', async () => {
+        if (!srcVideo.src) return showToast('ارفع فيديو ميوز الأول');
+        if (!srcVoice.src) return showToast('جهّز أو ارفع الصوت المصري الأول');
+        if (typeof MediaRecorder === 'undefined' || !reelCanvas.captureStream) {
+          return showToast('متصفحك لا يدعم تصدير الفيديو المباشر — حمّل WAV و SRT واستخدم CapCut.');
+        }
+
+        stopMuxerPlayback();
+        const progressEl = $('exportProgress');
+        const dlLink = $('downloadReelLink');
+        progressEl.classList.remove('hidden');
+        dlLink.classList.add('hidden');
+        progressEl.textContent = 'جاري تجهيز وتصدير الريل...';
+
+        try {
+          const canvasStream = reelCanvas.captureStream(30);
+          if (!audioCtxMix) audioCtxMix = new (window.AudioContext || window.webkitAudioContext)();
+          await audioCtxMix.resume();
+          const dest = audioCtxMix.createMediaStreamDestination();
+
+          // Connect fresh audio elements to avoid double-createMediaElementSource errors
+          const exVoice = new Audio(srcVoice.src);
+          exVoice.crossOrigin = 'anonymous';
+          const vGain = audioCtxMix.createGain();
+          vGain.gain.value = Number($('voiceVol').value) / 100;
+          audioCtxMix.createMediaElementSource(exVoice).connect(vGain).connect(dest);
+
+          let exBgm = null;
+          if (srcBgm.src) {
+            exBgm = new Audio(srcBgm.src);
+            exBgm.loop = true;
+            const bGain = audioCtxMix.createGain();
+            bGain.gain.value = Number($('bgmVol').value) / 100;
+            audioCtxMix.createMediaElementSource(exBgm).connect(bGain).connect(dest);
+          }
+
+          const combined = new MediaStream([
+            ...canvasStream.getVideoTracks(),
+            ...dest.stream.getAudioTracks()
+          ]);
+          const mimeCandidates = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
+          const mimeType = mimeCandidates.find(m => MediaRecorder.isTypeSupported(m)) || '';
+          const rec = new MediaRecorder(combined, mimeType ? { mimeType } : undefined);
+          const chunks = [];
+          rec.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+
+          srcVideo.muted = true; // Never record Muse's bad audio unless unmuted later
+          srcVideo.currentTime = 0;
+          const totalDur = Math.max(srcVideo.duration || 0, (await getBlobDuration(await (await fetch(srcVoice.src)).blob()).catch(() => 0)) || 5);
+
+          await new Promise(resolve => {
+            rec.onstop = resolve;
+            rec.start(250);
+            srcVideo.play().catch(() => {});
+            exVoice.play().catch(() => {});
+            if (exBgm) exBgm.play().catch(() => {});
+
+            const startTs = performance.now();
+            const step = () => {
+              const elapsed = (performance.now() - startTs) / 1000;
+              // Sync captions to exVoice clock
+              const savedT = srcVoice.currentTime;
+              try {
+                drawMuxerFrameWithTime(exVoice.currentTime || elapsed);
+              } catch { drawMuxerFrame(); }
+              progressEl.textContent = `جاري التسجيل... ${Math.min(100, Math.round((elapsed / totalDur) * 100))}%`;
+              if (elapsed >= totalDur + 0.35 || (exVoice.ended && elapsed >= (srcVideo.duration || 0))) {
+                srcVideo.pause();
+                exVoice.pause();
+                if (exBgm) exBgm.pause();
+                rec.stop();
+                return;
+              }
+              requestAnimationFrame(step);
+            };
+            step();
+          });
+
+          const outBlob = new Blob(chunks, { type: mimeType || 'video/webm' });
+          const outUrl = URL.createObjectURL(outBlob);
+          dlLink.href = outUrl;
+          dlLink.classList.remove('hidden');
+          progressEl.textContent = `تم التصدير بنجاح! الحجم: ${(outBlob.size / (1024 * 1024)).toFixed(2)} MB`;
+          showToast('الريل المصري جاهز للتحميل!');
+        } catch (err) {
+          progressEl.textContent = 'فشل التصدير المباشر: ' + (err.message || err) + ' — تقدر تحمل WAV و SRT وتدمجهم في CapCut.';
+        }
+      });
+
+      function drawMuxerFrameWithTime(t) {
+        const W = reelCanvas.width, H = reelCanvas.height;
+        rctx.fillStyle = '#111114';
+        rctx.fillRect(0, 0, W, H);
+        if (srcVideo.readyState >= 2) {
+          const vw = srcVideo.videoWidth, vh = srcVideo.videoHeight;
+          const scale = Math.max(W / vw, H / vh);
+          rctx.drawImage(srcVideo, (W - vw * scale) / 2, (H - vh * scale) / 2, vw * scale, vh * scale);
+        }
+        if (showCaptions && state.lines.length > 0) {
+          const tl = getCaptionTimeline();
+          const active = tl.find(item => t >= item.start && t <= item.end);
+          if (active && active.text) {
+            const size = Number($('capSize').value || 42);
+            const bottomPct = Number($('capPos').value || 18) / 100;
+            rctx.save();
+            rctx.direction = 'rtl';
+            rctx.textAlign = 'center';
+            rctx.textBaseline = 'middle';
+            rctx.font = `bold ${size}px system-ui, Tahoma, Arial`;
+            const wrapped = wrapArabicText(rctx, active.text, W - 96);
+            const lineH = size * 1.48;
+            const totalH = wrapped.length * lineH + 28;
+            const boxY = H - H * bottomPct - totalH;
+            rctx.fillStyle = 'rgba(0, 0, 0, 0.68)';
+            const maxW = Math.min(W - 56, Math.max(...wrapped.map(l => rctx.measureText(l).width)) + 52);
+            roundRect(rctx, (W - maxW) / 2, boxY, maxW, totalH, 20);
+            rctx.fill();
+            rctx.fillStyle = '#ffffff';
+            wrapped.forEach((l, idx) => rctx.fillText(l, W / 2, boxY + 14 + lineH * (idx + 0.5)));
+            rctx.restore();
+          }
+        }
+      }
+
+      // ============================================================
+      // 9. SETTINGS & CUSTOM DICTIONARY
+      // ============================================================
+      function loadSettingsToInputs() {
+        $('geminiKeyInput').value = state.settings.geminiKey || '';
+        $('geminiModelSelect').value = state.settings.geminiModel || 'gemini-3.1-flash-tts-preview';
+        $('geminiVoiceSelect').value = state.settings.geminiVoice || 'Kore';
+        $('azureKeyInput').value = state.settings.azureKey || '';
+        $('azureRegionInput').value = state.settings.azureRegion || 'eastus';
+        $('azureVoiceSelect').value = state.settings.azureVoice || 'ar-EG-ShakirNeural';
+      }
+      $('saveKeysBtn').addEventListener('click', () => {
+        state.settings.geminiKey = $('geminiKeyInput').value.trim();
+        state.settings.geminiModel = $('geminiModelSelect').value;
+        state.settings.geminiVoice = $('geminiVoiceSelect').value;
+        state.settings.azureKey = $('azureKeyInput').value.trim();
+        state.settings.azureRegion = $('azureRegionInput').value.trim() || 'eastus';
+        state.settings.azureVoice = $('azureVoiceSelect').value;
+        safeSaveJSON(STORAGE_KEYS.settings, state.settings);
+        updateEngineBadge();
+        renderVoiceSettingsBar();
+        showToast('تم حفظ الإعدادات والمفاتيح محلياً');
+      });
+      $('clearKeysBtn').addEventListener('click', () => {
+        state.settings.geminiKey = '';
+        state.settings.azureKey = '';
+        loadSettingsToInputs();
+        safeSaveJSON(STORAGE_KEYS.settings, state.settings);
+        renderVoiceSettingsBar();
+        showToast('تم مسح المفاتيح');
+      });
+
+      function renderCustomDict() {
+        const list = $('customDictList');
+        const entries = Object.entries(state.customDict);
+        if (entries.length === 0) {
+          list.innerHTML = '<div class="text-xs text-[var(--muted-foreground)] py-2">قاموسك الشخصي فاضي لسه — اضغط على أي كلمة في تاب ١ أو أضفها فوق.</div>';
+          return;
+        }
+        list.innerHTML = entries.map(([k, v]) => `
+          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--content)] text-sm">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="font-semibold">${escapeHtml(k)}</span>
+              <span class="text-[var(--muted-foreground)]">←</span>
+              <span class="text-[var(--primary)] font-bold">${escapeHtml(v)}</span>
+            </div>
+            <button type="button" data-del-dict="${escapeHtml(k)}" class="px-2.5 py-1 rounded-lg border border-[var(--border)] text-xs text-[var(--error)]">حذف</button>
+          </div>`).join('');
+        list.querySelectorAll('[data-del-dict]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            delete state.customDict[btn.dataset.delDict];
+            safeSaveJSON(STORAGE_KEYS.dict, state.customDict);
+            renderCustomDict();
+            renderScriptLab();
+          });
+        });
+      }
+
+      $('addDictBtn').addEventListener('click', () => {
+        const k = normKey($('dictOrigInput').value);
+        const v = $('dictFixedInput').value.trim();
+        if (!k || !v) return showToast('اكتب الكلمة الأصلية والنطق الصحيح');
+        state.customDict[k] = v;
+        safeSaveJSON(STORAGE_KEYS.dict, state.customDict);
+        $('dictOrigInput').value = '';
+        $('dictFixedInput').value = '';
+        renderCustomDict();
+        renderScriptLab();
+        showToast('تمت الإضافة لقاموسك الشخصي');
+      });
+
+      $('exportDictBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state.customDict, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'masry-dictionary.json';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+        showToast('تم تصدير القاموس');
+      });
+      $('importDictInput').addEventListener('change', async e => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        try {
+          const parsed = JSON.parse(await f.text());
+          if (parsed && typeof parsed === 'object') {
+            Object.assign(state.customDict, parsed);
+            safeSaveJSON(STORAGE_KEYS.dict, state.customDict);
+            renderCustomDict();
+            renderScriptLab();
+            showToast('تم استيراد القاموس بنجاح');
+          }
+        } catch {
+          showToast('ملف JSON غير صالح');
+        }
+      });
+
+      // ============================================================
+      // 10. INIT
+      // ============================================================
+      loadSettingsToInputs();
+      setEngine(state.settings.engine || 'local');
+      renderCustomDict();
+      renderScriptLab();
+      drawMuxerFrame();
+    })();
+  </script>
+</body>
+</html>
