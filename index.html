@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>استوديو النطق المصري — لريلز ميوز</title>
+  <title>استوديو النطق المصري</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%230f766e'%3E%3Crect width='24' height='24' rx='6'/%3E%3Cpath d='M12 5a2 2 0 0 0-2 2v5a2 2 0 0 0 4 0V7a2 2 0 0 0-2-2Zm5 7a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z' fill='white'/%3E%3C/svg%3E" />
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
@@ -159,7 +159,7 @@
           </div>
           <div class="min-w-0">
             <h1 class="text-lg sm:text-xl font-bold tracking-tight truncate">استوديو النطق المصري</h1>
-            <p class="text-xs text-[var(--muted-foreground)]">مضبوط لريلز Muse Video 2 · تشكيل عامي + صوت مصري + دمج فيديو</p>
+            <p class="text-xs text-[var(--muted-foreground)]">جهّز نطقك بالمصري وانسخ النص المُشكَّل لأداة الصوت اللي بتستخدمها</p>
           </div>
         </div>
       </div>
@@ -186,7 +186,7 @@
       </button>
       <button type="button" role="tab" aria-selected="false" data-tab="muxer" class="tab-btn px-3 sm:px-4 rounded-xl border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 sm:gap-2">
         <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="14" x="3" y="5" rx="2"/><path d="m10 9 5 3-5 3Z"/></svg>
-        ٣. دمج مع فيديو ميوز
+        ٣. دمج الفيديو (اختياري)
       </button>
       <button type="button" role="tab" aria-selected="false" data-tab="settings" class="tab-btn px-3 sm:px-4 rounded-xl border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 sm:gap-2">
         <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
@@ -214,12 +214,12 @@
         <div class="flex flex-wrap gap-2 pt-1">
           <button type="button" id="optTashkeel" class="toggle-pill active"><span class="toggle-dot"></span>تشكيل مصري تلقائي</button>
           <button type="button" id="optNumsEng" class="toggle-pill active"><span class="toggle-dot"></span>تعريب الأرقام والإنجليزي</button>
-          <button type="button" id="optQaf" class="toggle-pill"><span class="toggle-dot"></span>تحويل القاف لهمزة (آ/ئ) لـ ميوز</button>
-          <button type="button" id="optGaf" class="toggle-pill"><span class="toggle-dot"></span>استبدال الجيم بـ گ (تجريبي لـ ميوز)</button>
+          <button type="button" id="optQaf" class="toggle-pill"><span class="toggle-dot"></span>تحويل القاف لهمزة (آ/ئ)</button>
+          <button type="button" id="optGaf" class="toggle-pill"><span class="toggle-dot"></span>استبدال الجيم بـ گ (تجريبي)</button>
         </div>
 
         <p class="text-xs text-[var(--muted-foreground)]">
-          السر في الجودة: التعديلات الصوتية (التشكيل وتحويل القاف) بتروح <strong>لمحرك الصوت أو ميوز فقط</strong>، لكن <strong>نص الكابشن على الشاشة</strong> بيفضل مكتوب بالمصري الطبيعي النظيف.
+          التشكيل وتعديلات النطق بتظهر في <strong>النص الصوتي</strong> بس. أما <strong>نص الكابشن</strong> فبيفضل بالمصري الطبيعي من غير رموز صوتية.
         </p>
       </div>
 
@@ -244,7 +244,7 @@
           <div class="flex items-center justify-between gap-2">
             <div>
               <h2 class="text-sm font-bold">النص الصوتي المُجهَّز</h2>
-              <p class="text-xs text-[var(--muted-foreground)]">ده اللي بيتبعت لمحرك الصوت أو لميوز</p>
+              <p class="text-xs text-[var(--muted-foreground)]">انسخه لأداة الصوت اللي بتستخدمها، أو كمّل من تبويب «توليد الصوت».</p>
             </div>
             <button type="button" id="copySpokenBtn" class="touch-btn px-3.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">نسخ</button>
           </div>
@@ -269,28 +269,6 @@
           <div class="text-xs text-[var(--muted-foreground)]">
             يستخدم تلقائياً عند تصدير ملف <code class="px-1 rounded bg-[var(--content)]">.SRT</code> والترجمة على الفيديو.
           </div>
-        </div>
-      </div>
-
-      <!-- Muse Prompt Builder -->
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-          <div>
-            <h2 class="text-sm font-bold">مولّد البرومبت الجاهز لـ Muse Video 2</h2>
-            <p class="text-xs text-[var(--muted-foreground)]">اختار نوع الريل وهيديك برومبت مضبوط تتنسخه مباشرة</p>
-          </div>
-          <div class="flex items-center gap-1.5 bg-[var(--content)] p-1 rounded-xl border border-[var(--border)]">
-            <button type="button" data-muse-mode="broll" class="muse-mode-btn touch-btn px-3 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">مشاهد وصوت منفصل (الأضمن)</button>
-            <button type="button" data-muse-mode="talking" class="muse-mode-btn touch-btn px-3 rounded-lg text-xs font-semibold text-[var(--foreground)]">شخصية بتتكلم في الكاميرا</button>
-          </div>
-        </div>
-
-        <div id="museModeHint" class="text-xs p-3 rounded-xl bg-[var(--content)] border border-[var(--card-border)] text-[var(--muted-foreground)]"></div>
-
-        <pre id="musePromptBox" dir="ltr" class="w-full rounded-xl border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] p-3.5 text-xs sm:text-sm leading-relaxed whitespace-pre-wrap break-words font-sans text-left"></pre>
-
-        <div class="flex flex-wrap items-center justify-end gap-2">
-          <button type="button" id="copyMusePromptBtn" class="touch-btn px-4 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold">نسخ برومبت ميوز</button>
         </div>
       </div>
     </section>
@@ -370,14 +348,38 @@
 
     <!-- TAB 3: Video Muxer -->
     <section id="panel-muxer" class="hidden space-y-4">
+      <p class="text-xs text-[var(--muted-foreground)]">ركّب الصوت على فيديو من ميوز أو أي مصدر تاني. الخطوة دي اختيارية.</p>
+      <details class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4">
+        <summary class="text-sm font-bold cursor-pointer">أدوات ميوز (اختياري)</summary>
+        <div class="space-y-3 mt-3">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold">مولّد البرومبت الجاهز لـ Muse Video 2</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">اختار نوع الريل وانسخ البرومبت لميوز.</p>
+            </div>
+            <div class="flex items-center gap-1.5 bg-[var(--content)] p-1 rounded-xl border border-[var(--border)]">
+              <button type="button" data-muse-mode="broll" class="muse-mode-btn touch-btn px-3 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">مشاهد وصوت منفصل</button>
+              <button type="button" data-muse-mode="talking" class="muse-mode-btn touch-btn px-3 rounded-lg text-xs font-semibold text-[var(--foreground)]">شخصية بتتكلم في الكاميرا</button>
+            </div>
+          </div>
+
+          <div id="museModeHint" class="text-xs p-3 rounded-xl bg-[var(--content)] border border-[var(--card-border)] text-[var(--muted-foreground)]"></div>
+
+          <pre id="musePromptBox" dir="ltr" class="w-full rounded-xl border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] p-3.5 text-xs sm:text-sm leading-relaxed whitespace-pre-wrap break-words font-sans text-left"></pre>
+
+          <div class="flex flex-wrap items-center justify-end gap-2">
+            <button type="button" id="copyMusePromptBtn" class="touch-btn px-4 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold">نسخ برومبت ميوز</button>
+          </div>
+        </div>
+      </details>
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <!-- Controls -->
         <div class="space-y-4">
           <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
-            <h2 class="text-sm font-bold">١. ارفع فيديو ميوز والصوت المصري</h2>
+            <h2 class="text-sm font-bold">١. ارفع الفيديو والصوت المصري</h2>
 
             <div class="space-y-2">
-              <label class="block text-xs font-semibold text-[var(--muted-foreground)]">فيديو من ميوز (MP4 / WebM / MOV)</label>
+              <label class="block text-xs font-semibold text-[var(--muted-foreground)]">ملف الفيديو (MP4 / WebM / MOV)</label>
               <input id="videoFileInput" type="file" accept="video/*" class="block w-full text-xs text-[var(--muted-foreground)] file:ml-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-[var(--primary)] file:text-[var(--primary-foreground)] cursor-pointer" />
               <p id="videoFileInfo" class="text-xs text-[var(--muted-foreground)]">لم يتم اختيار فيديو بعد.</p>
             </div>
@@ -398,7 +400,7 @@
             <h2 class="text-sm font-bold">٢. موازنة الصوت والكابشن</h2>
 
             <div class="flex flex-wrap gap-2">
-              <button type="button" id="muteMuseBtn" class="toggle-pill active"><span class="toggle-dot"></span>كتم صوت ميوز الأصلي تماماً</button>
+              <button type="button" id="muteMuseBtn" class="toggle-pill active"><span class="toggle-dot"></span>كتم صوت الفيديو الأصلي</button>
               <button type="button" id="showCaptionsBtn" class="toggle-pill active"><span class="toggle-dot"></span>إظهار الكابشن المصري النظيف</button>
             </div>
 
@@ -436,8 +438,8 @@
           <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-2xl p-4 space-y-2">
             <h3 class="text-sm font-bold">ملحوظة مهمة بخصوص ريلز الشخصية (Talking Head)</h3>
             <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
-              لو الريل فيه <strong>مشاهد/لقطات (B-roll)</strong>: كتم صوت ميوز وتركيب الصوت المصري هنا بيديك نتيجة ممتازة فوراً.<br />
-              لو فيه <strong>شخصية بتتكلم بوشها في الكاميرا</strong>: تغيير الصوت لوحده هيخلّي حركة الشفايف مش مطابقة. الحل السريع: اعمل الفيديو في ميوز من غير كلام أو خُد الفيديو مع الصوت المصري اللي صدّرته من هنا وحطهم في أداة <strong>Lip-Sync</strong> سريعة (زي Hedra / LivePortrait / Sync) أو قسّم كلام الشخصية لمقاطع قصيرة (4–6 ثواني) بالوضع الصوتي من التاب الأول.
+              لو الريل فيه <strong>مشاهد/لقطات (B-roll)</strong>: ممكن تكتم صوت الفيديو وتركّب عليه الصوت المصري من هنا.<br />
+              لو فيه <strong>شخصية بتتكلم بوشها في الكاميرا</strong>: تغيير الصوت لوحده هيخلّي حركة الشفايف مش مطابقة. الحل السريع: اعمل الفيديو من غير كلام أو خُد الفيديو مع الصوت المصري اللي صدّرته من هنا وحطهم في أداة <strong>Lip-Sync</strong> سريعة (زي Hedra / LivePortrait / Sync) أو قسّم كلام الشخصية لمقاطع قصيرة (4–6 ثواني) لو بتستخدم برومبت «شخصية بتتكلم في الكاميرا».
             </p>
           </div>
         </div>
@@ -563,7 +565,7 @@
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-2">
         <h2 class="text-sm font-bold">بدائل مصرية مفتوحة المصدر (مجانية 100% بدون API)</h2>
         <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
-          لو حابب تشتغل بدون أي حساب أو مفتاح، انسخ السطور المُشكَّلة من تاب «توليد الصوت» وولّدها من أحد الموديلات المصرية المتخصصة مجاناً، وبعدين ارفع ملف الصوت جوه كل سطر هنا للدمج مع فيديو ميوز:
+          لو حابب تشتغل بدون أي حساب أو مفتاح، انسخ السطور المُشكَّلة من تاب «توليد الصوت» وولّدها من أحد الموديلات المصرية المتخصصة مجاناً، وبعدين ارفع ملف الصوت جوه كل سطر هنا للدمج مع الفيديو لو حابب:
         </p>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 text-xs">
           <a href="https://huggingface.co/mohammedaly22/VoiceTut-TTS" target="_blank" rel="noopener" class="p-3 rounded-xl border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] space-y-1">
@@ -655,7 +657,7 @@
         'دخل': [{ text: 'دَخَل', hint: 'ولج' }, { text: 'دَخَّل', hint: 'أدخل' }, { text: 'دَخْل', hint: 'راتب / عائد' }],
         'حصل': [{ text: 'حَصَل', hint: 'جرى / حدث' }, { text: 'حَصَّل', hint: 'جمع' }],
         'قد': [{ text: 'قَدّ', hint: 'بحجم / مثيل (مصري: أَدّ)' }, { text: 'قَدْ', hint: 'فصحى: احتمال' }],
-        'قال': [{ text: 'قَال', hint: 'فصحى/مصري مخفف' }, { text: 'آل', hint: 'قاهري صريح (لـ ميوز)' }],
+        'قال': [{ text: 'قَال', hint: 'فصحى/مصري مخفف' }, { text: 'آل', hint: 'قاهري صريح' }],
         'خلي': [{ text: 'خَلِّي', hint: 'اترك / اجعل' }, { text: 'خَلِي', hint: 'فاضي / خالي' }],
         'بيع': [{ text: 'بِيع', hint: 'أمر: بِع' }, { text: 'بَيْع', hint: 'عملية البيع' }]
       };
@@ -1100,7 +1102,7 @@
         const box = $('musePromptBox');
 
         if (state.museMode === 'broll') {
-          hintEl.innerHTML = '<strong>أعلى جودة ومضمون 100%:</strong> اطلب من ميوز يعمل الفيديو <strong>من غير كلام</strong> (مشاهد + حركة سينمائية)، وبعدين ركّب صوتنا المصري من تاب «٢. توليد الصوت».';
+          hintEl.innerHTML = '<strong>لو هتركّب الصوت بعدين:</strong> اطلب من ميوز يعمل الفيديو <strong>من غير كلام</strong> (مشاهد + حركة سينمائية)، وبعدين ركّب صوتنا المصري من تاب «٢. توليد الصوت».';
           const beats = lines.map((l, i) => `Beat ${i + 1} (~${estimateSeconds(l)}s): Visual B-roll matching "${l}"`).join('\n');
           box.textContent = `Create a vertical 9:16 cinematic Instagram Reel (${est} seconds total).
 AUDIO RULE: NO spoken dialogue, NO voiceover, NO talking narrator. Subtle ambient sound effects or light soft background music only.
@@ -1136,7 +1138,7 @@ ${res.spoken.trim()}
 
         const optsList = HOMOGRAPHS[tok.key] ? [...HOMOGRAPHS[tok.key]] : [];
         if (QAF_TO_HAMZA[tok.key]) {
-          optsList.push({ text: QAF_TO_HAMZA[tok.key], hint: 'نطق قاهري بالهمزة (مفيد لـ ميوز)' });
+          optsList.push({ text: QAF_TO_HAMZA[tok.key], hint: 'نطق قاهري بالهمزة' });
         }
         if (EGY_DICT[tok.key] && !optsList.some(o => o.text === EGY_DICT[tok.key])) {
           optsList.push({ text: EGY_DICT[tok.key], hint: 'التشكيل المصري الافتراضي' });
@@ -1851,7 +1853,7 @@ ${res.spoken.trim()}
           rctx.font = 'bold 30px system-ui, Arial';
           rctx.textAlign = 'center';
           rctx.textBaseline = 'middle';
-          rctx.fillText('ارفع فيديو ميوز للمعاينة هنا', W / 2, H / 2);
+          rctx.fillText('ارفع فيديو للمعاينة هنا', W / 2, H / 2);
         }
 
         if (showCaptions && state.lines.length > 0) {
@@ -1927,7 +1929,7 @@ ${res.spoken.trim()}
 
       // Export WebM via MediaRecorder
       $('exportReelBtn').addEventListener('click', async () => {
-        if (!srcVideo.src) return showToast('ارفع فيديو ميوز الأول');
+        if (!srcVideo.src) return showToast('ارفع فيديو الأول');
         if (!srcVoice.src) return showToast('جهّز أو ارفع الصوت المصري الأول');
         if (typeof MediaRecorder === 'undefined' || !reelCanvas.captureStream) {
           return showToast('متصفحك لا يدعم تصدير الفيديو المباشر — حمّل WAV و SRT واستخدم CapCut.');
